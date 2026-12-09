@@ -66,6 +66,15 @@ def _conn() -> sqlite3.Connection:
                 created_at TEXT NOT NULL,
                 UNIQUE(reporter_id, target_type, target_hash)
             );
+            CREATE TABLE IF NOT EXISTS feedback (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                modality TEXT NOT NULL,
+                risk TEXT NOT NULL,
+                category TEXT NOT NULL,
+                helpful INTEGER NOT NULL,
+                note TEXT,
+                created_at TEXT NOT NULL
+            );
         """)
         con.commit()
         _INIT = True
@@ -258,4 +267,14 @@ def delete_user(uid: str) -> None:
     with _LOCK:
         con = _conn()
         con.execute("DELETE FROM app_users WHERE id=?", (uid,))
+        con.commit()
+
+
+def record_feedback(modality: str, risk: str, category: str, helpful: bool, note: Optional[str] = None) -> None:
+    with _LOCK:
+        con = _conn()
+        con.execute(
+            "INSERT INTO feedback (modality, risk, category, helpful, note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (modality, risk, category, 1 if helpful else 0, note, _now_iso()),
+        )
         con.commit()

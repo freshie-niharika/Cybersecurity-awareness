@@ -2,6 +2,13 @@
 
 All notable changes to ScamShield will be documented in this file.
 
+## [Unreleased] - Master Enhancement Pass
+### Added & Refined
+- **Cross-Channel Evidence Analysis (`POST /analyze/case` & `SSAnalyzers.analyzeCaseLocal`)**: Correlates message text, link/QR, caller phone number, and call transcript together with compounded risk scoring and `Cross-Check` sub-tab (`#p-case`).
+- **Incident Timeline & Evidence Management**: Local IndexedDB `cases` store (`scamshield-local` v2) logging chronological cross-channel checks with clear/export support.
+- **Identity & Impersonation Verification + Verdict Feedback**: Tailored caller/brand/safe-word verification guidance on impersonation results, plus `POST /analyze/feedback` (`Helpful` / `Report false alarm or miss`) stored in SQLite `feedback` table (no raw content).
+- **Industrial Swiss Grid Palette Polish**: Default `dark-1` theme updated to graphite/charcoal (`#111317`, `#181B20`), off-white text (`#ECEFF4`), steel blue (`#4B83B8`), slate (`#9AA4B2`), and muted amber (`#D49A35`) accents with zero neon/gradients/glassmorphism.
+
 ## [Unreleased] - Bug-Fix Pass (Fixes A, B, C, D)
 ### Fixed
 - **Fix A (Check Engine)**: Externalized signal-group keywords (English, Hinglish, Hindi, Kannada) to `backend/config/signals.json` & `frontend/data/signals.json`; added full input normalization (NFKC, zero-width strip, lowercase, space collapse, obfuscation map, spaced-letter collapse), signal-combination category rules, matched-text highlighting, genuine alert/OTP-delivery guard, visible empty-input errors, and `eval/holdout.tsv` + `backend/tests/test_fix_a.py`.

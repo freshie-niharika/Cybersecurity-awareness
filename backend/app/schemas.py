@@ -33,6 +33,22 @@ class TextRequest(BaseModel):
     language_hint: Optional[str] = Field(default=None, max_length=8)
 
 
+class CaseRequest(BaseModel):
+    text: Optional[str] = Field(default=None, max_length=settings.max_text_chars)
+    url: Optional[str] = Field(default=None, max_length=2048)
+    phone: Optional[str] = Field(default=None, max_length=20)
+    call_transcript: Optional[str] = Field(default=None, max_length=settings.max_text_chars)
+    language_hint: Optional[str] = Field(default=None, max_length=8)
+
+
+class FeedbackRequest(BaseModel):
+    modality: str = Field(pattern="^(link|qr|text|number|shot|call|apk|case)$")
+    risk: Risk
+    category: str = Field(min_length=1, max_length=120)
+    helpful: bool
+    note: Optional[str] = Field(default=None, max_length=300)
+
+
 class ConsentRequest(BaseModel):
     purpose: str = Field(
         pattern="^(analysis|live_call|reporting|screen_capture|microphone|report_sharing|online_llm|terms_acceptance|privacy_acceptance)$"

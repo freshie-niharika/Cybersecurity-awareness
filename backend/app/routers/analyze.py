@@ -2,9 +2,10 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from ..config import settings
-from ..schemas import AnalysisResult, LinkRequest, TextRequest
+from ..schemas import AnalysisResult, CaseRequest, FeedbackRequest, LinkRequest, TextRequest
 from ..security import rate_limit
 from ..analyzers import pipeline, call_sessions, stt
+from .. import local_db
 
 router = APIRouter(prefix="/analyze", tags=["analyze"])
 
@@ -47,3 +48,24 @@ def analyze_call_chunk(
         raise HTTPException(422, "Send transcript_piece or audio")
     text = call_sessions.append(session_id, piece)
     return pipeline.analyze_call(text)
+
+
+@router.post("/case", dependencies=[Depends(rate_limit("analyze_case", 20))])
+def analyze_case(req: CaseRequest):
+    try:
+        return pipeline.analyze_case(
+            text=req.text,
+            url=req.url,
+            phone=req.phone,
+            call_transcript=req.call_transcript,
+            lang=req.language_hint,
+        )
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+@router.post("/feedback", dependencies=[Depends(rate_limit("feedback", 20))])
+def submit_feedback(req: FeedbackRequest):
+    """Stores anonymous verdict feedback (no raw content)."""
+    local_db.record_feedback(req.modality, req.risk.value, req.category, req.helpful, req.note)
+    return {"status": "recorded"}

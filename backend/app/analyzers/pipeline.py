@@ -108,3 +108,71 @@ def analyze_text(text: str, lang: Optional[str] = None, *, use_external: bool = 
 def analyze_call(transcript: str) -> AnalysisResult:
     """Rules-only on the rolling transcript (fast enough to run every few seconds)."""
     return build(text_rules.analyze_text(transcript))
+
+
+def analyze_case(
+    *,
+    text: Optional[str] = None,
+    url: Optional[str] = None,
+    phone: Optional[str] = None,
+    call_transcript: Optional[str] = None,
+    lang: Optional[str] = None,
+) -> dict:
+    """Cross-channel evidence correlation across message, link/QR, phone number, and call transcript."""
+    findings: List[Finding] = []
+    channels: List[str] = []
+    flagged_channels = 0
+
+    if text and text.strip():
+        channels.append("message")
+        tf = text_rules.analyze_text(text)
+        if any(f.weight > 0 for f in tf):
+            flagged_channels += 1
+        findings.extend(tf)
+
+    if url and url.strip():
+        channels.append("link")
+        if url.strip().lower().startswith("upi://pay"):
+            flagged_channels += 1
+            findings.append(Finding(6, "[QR/UPI] Payment-intent QR/link: scanning means you PAY, not receive.", C_KYC, "Deception"))
+        else:
+            lf, _ = link_rules.analyze_link(url.strip())
+            if any(f.weight > 0 for f in lf):
+                flagged_channels += 1
+            findings.extend(lf)
+
+    if call_transcript and call_transcript.strip():
+        channels.append("call")
+        cf = text_rules.analyze_text(call_transcript)
+        if any(f.weight > 0 for f in cf):
+            flagged_channels += 1
+        findings.extend(cf)
+
+    if phone and phone.strip():
+        channels.append("phone")
+        cleaned = phone.strip().replace(" ", "").replace("-", "")
+        if cleaned.startswith("+") and not cleaned.startswith("+91"):
+            flagged_channels += 1
+            findings.append(Finding(3, "[NUMBER] International prefix outside +91 claiming local authority/support is a common spoofing cue.", C_ARREST, "Impersonation"))
+        try:
+            norm_p = security.normalize_phone(cleaned)
+            rep = _rep_findings("phone", [norm_p])
+            if any(f.weight > 0 for f in rep):
+                flagged_channels += 1
+            findings.extend(rep)
+        except ValueError:
+            pass
+
+    if not channels:
+        raise ValueError("Provide at least one piece of evidence (message, link, phone, or call transcript).")
+
+    if flagged_channels >= 2:
+        findings.append(Finding(3, f"Cross-channel correlation: {flagged_channels} independent channels show risk signals together.", None, "Multi-channel attack"))
+
+    res = build(findings, extra_conf=f"Cross-channel check across: {', '.join(channels)}.")
+    return {
+        **res.model_dump(),
+        "channels_checked": channels,
+        "flagged_channels": flagged_channels,
+        "detection_status": "Detectable",
+    }

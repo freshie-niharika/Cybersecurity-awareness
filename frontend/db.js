@@ -2,7 +2,7 @@
 // ScamShield IndexedDB wrapper: all local-only data (scans metadata, offline report queue, Apex history, prefs).
 // Privacy rule: NEVER store raw message text, raw audio, or raw images in scans.
 const SS_DB_NAME = 'scamshield-local';
-const SS_DB_VERSION = 1;
+const SS_DB_VERSION = 2;
 
 function openLocalDB() {
   return new Promise((resolve, reject) => {
@@ -21,6 +21,9 @@ function openLocalDB() {
       }
       if (!db.objectStoreNames.contains('prefs')) {
         db.createObjectStore('prefs', { keyPath: 'key' });
+      }
+      if (!db.objectStoreNames.contains('cases')) {
+        db.createObjectStore('cases', { keyPath: 'id' }).createIndex('created_at', 'created_at');
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -103,16 +106,40 @@ const ssDB = {
     } catch { return null; }
   },
 
+  // Incident timeline / case evidence entries (local only)
+  async addCaseEvent(entry) {
+    const rec = {
+      id: entry.id || crypto.randomUUID(),
+      title: entry.title || 'Incident check',
+      channels: entry.channels || [],
+      risk: entry.risk || 'Low',
+      category: entry.category || '',
+      summary: entry.summary || '',
+      created_at: new Date().toISOString(),
+    };
+    try { await idbTx('cases', 'readwrite', s => s.put(rec)); } catch { /* ignore */ }
+    return rec;
+  },
+  async listCases() {
+    try {
+      const all = await idbTx('cases', 'readonly', s => s.getAll());
+      return all.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    } catch { return []; }
+  },
+  async clearCases() {
+    try { await idbTx('cases', 'readwrite', s => s.clear()); } catch { /* ignore */ }
+  },
+
   // Export & wipe for Privacy Dashboard / Delete my data
   async exportAll() {
-    const [scans, report_queue, apex_history, prefs] = await Promise.all([
-      this.listScans(), this.listQueuedReports(), this.listApexHistory(),
+    const [scans, report_queue, apex_history, cases, prefs] = await Promise.all([
+      this.listScans(), this.listQueuedReports(), this.listApexHistory(), this.listCases(),
       idbTx('prefs', 'readonly', s => s.getAll()).catch(() => []),
     ]);
-    return { exported_at: new Date().toISOString(), scans, report_queue, apex_history, prefs };
+    return { exported_at: new Date().toISOString(), scans, report_queue, apex_history, cases, prefs };
   },
   async clearAll() {
-    for (const store of ['scans', 'report_queue', 'apex_history', 'prefs']) {
+    for (const store of ['scans', 'report_queue', 'apex_history', 'cases', 'prefs']) {
       try { await idbTx(store, 'readwrite', s => s.clear()); } catch { /* ignore */ }
     }
   },

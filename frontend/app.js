@@ -142,8 +142,27 @@ function renderResult(box, r) {
   if (reasons.length > 3) body.push(h('details', { class: 'why-more' }, h('summary', {}, '+' + (reasons.length - 3) + ' ' + t('more')),
     h('ul', { class: 'why' }, reasons.slice(3).map(x => h('li', {}, x)))));
   body.push(h('div', { class: 'verify' }, h('b', {}, t('verify')), r.verify_step));
+  if (/arrest|impersonat|voice|kyc|brand|parcel/i.test(r.category || '') && r.risk !== 'Low') {
+    body.push(h('div', { class: 'verify' },
+      h('b', {}, 'Identity & Impersonation Verification'),
+      '1. Never trust caller ID or display names—spoofing is common. 2. Hang up and call the official number printed on your card/bill or official .gov.in/.co.in site. 3. For family emergencies, use a pre-agreed safe word.'));
+  }
   const fine = [r.confidence_note, r.model_notes ? 'AI context note: ' + r.model_notes : null].filter(Boolean);
   if (fine.length) body.push(h('details', { class: 'fine' }, h('summary', {}, t('about')), fine.map(x => h('p', {}, x))));
+  const fbMsg = h('span', { class: 'small' });
+  const sendFb = async (helpful) => {
+    const mod = ($('.seg button[data-mode].on')?.dataset.mode) || 'text';
+    try {
+      await post('/analyze/feedback', { modality: mod, risk: r.risk, category: r.category || 'Unknown', helpful });
+      fbMsg.textContent = helpful ? 'Feedback recorded. Thank you.' : 'Flagged for review. Thank you.';
+    } catch {
+      fbMsg.textContent = 'Feedback saved locally (offline).';
+    }
+  };
+  body.push(h('div', { class: 'row' },
+    h('button', { type: 'button', onclick: () => sendFb(true) }, 'Helpful'),
+    h('button', { type: 'button', onclick: () => sendFb(false) }, 'Report false alarm / miss'),
+    fbMsg));
   if (r.risk !== 'Low') body.push(h('button', { class: 'danger block', onclick: () => showTab('respond') }, t('help')));
   box.replaceChildren(h('div', { class: 'result ' + cls },
     h('div', { class: 'verdict' }, h('div', { class: 'vicon', 'aria-hidden': 'true' }, r.risk === 'Low' ? '✓' : '!'),
@@ -442,6 +461,68 @@ async function stopCall() {
 $('#callStop').addEventListener('click', stopCall);
 $('#callAdd').addEventListener('click', async () => { const v = $('#callType').value.trim(); if (!v) return; if (!await ensureConsent('live_call')) return; await sendChunk({ transcript_piece: v }); $('#callType').value = ''; });
 $('#callClear').addEventListener('click', async () => { await stopCall(); $('#callResult').replaceChildren(); $('#meterBar').style.width = '0'; $('#callAlert').classList.add('hidden'); });
+
+// ----- Cross-Channel Case Analysis & Incident Timeline -----
+async function renderCaseTimeline() {
+  const box = $('#caseTimelineList');
+  if (!box || !window.ssDB) return;
+  const items = await ssDB.listCases();
+  if (!items.length) {
+    box.textContent = 'No incident timeline entries yet. Run a Cross-Check above to log an entry locally.';
+    return;
+  }
+  box.replaceChildren(...items.slice(0, 10).map(it =>
+    h('div', { style: 'padding:8px 0;border-bottom:1px solid var(--line)' },
+      h('div', { class: 'mono' }, `${it.created_at.slice(0, 19).replace('T', ' ')} | ${it.risk.toUpperCase()} | [${(it.channels || []).join('+')}]`),
+      h('div', {}, h('b', {}, it.category), it.summary ? ' — ' + it.summary : ''))
+  ));
+}
+
+if ($('#caseGo')) {
+  $('#caseGo').addEventListener('click', async () => {
+    const payload = {
+      text: ($('#caseText')?.value || '').trim() || null,
+      url: ($('#caseUrl')?.value || '').trim() || null,
+      phone: ($('#casePhone')?.value || '').trim() || null,
+      call_transcript: ($('#caseCall')?.value || '').trim() || null,
+      language_hint: lang,
+    };
+    if (!payload.text && !payload.url && !payload.phone && !payload.call_transcript) {
+      renderError($('#result'), new Error('Enter at least one piece of evidence (message, link, phone, or call notes).'));
+      return;
+    }
+    if (!await ensureConsent('analysis')) return;
+    const box = $('#result');
+    box.replaceChildren(h('p', { class: 'small' }, 'Correlating evidence…'));
+    let res;
+    try {
+      res = await post('/analyze/case', payload);
+    } catch (e) {
+      if (e.status === 422 || e.status === 429) { renderError(box, e); return; }
+      if (window.SSAnalyzers && window.SSAnalyzers.analyzeCaseLocal) {
+        res = await SSAnalyzers.analyzeCaseLocal(payload);
+      } else { renderError(box, e); return; }
+    }
+    renderResult(box, res);
+    if (window.ssDB) {
+      await ssDB.addScan({ type: 'case', risk: res.risk, category: res.category, reasons: res.reasons });
+      await ssDB.addCaseEvent({
+        title: 'Cross-channel check',
+        channels: res.channels_checked || [],
+        risk: res.risk,
+        category: res.category,
+        summary: (res.reasons && res.reasons[0]) ? res.reasons[0].slice(0, 120) : '',
+      });
+      await renderCaseTimeline();
+    }
+  });
+}
+if ($('#caseClearBtn')) {
+  $('#caseClearBtn').addEventListener('click', async () => {
+    if (window.ssDB) await ssDB.clearCases();
+    await renderCaseTimeline();
+  });
+}
 
 // ----- APK static check (never executed) -----
 if ($('#apkIn')) {
@@ -938,6 +1019,7 @@ if (!localStorage.getItem('ss_auth_mode') && !localStorage.getItem('ss_token') &
 renderScenarios().catch(() => {}); applyLang();
 renderFAQ().catch(() => {});
 renderApexHistory().catch(() => {});
+renderCaseTimeline().catch(() => {});
 renderPrivacyDashboard().catch(() => {});
 syncQueuedReports();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

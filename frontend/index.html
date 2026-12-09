@@ -74,6 +74,7 @@
             <button role="tab" data-mode="shot" aria-selected="false">Screenshot</button>
             <button role="tab" data-mode="call" aria-selected="false">Call</button>
             <button role="tab" data-mode="apk" aria-selected="false">APK</button>
+            <button role="tab" data-mode="case" aria-selected="false">Cross-Check</button>
           </div>
 
           <div class="panel" id="p-link">
@@ -167,6 +168,26 @@
               <input id="apkIn" type="file" accept=".apk,application/vnd.android.package-archive">
             </label>
             <p id="apkStatus" class="small" role="status"></p>
+          </div>
+
+          <div class="panel hidden" id="p-case">
+            <p class="lead">Connect evidence across channels (message + link/QR + caller number + call notes) for a unified risk score and incident timeline.</p>
+            <label for="caseText">Message or OCR text (optional)</label>
+            <textarea id="caseText" rows="3" maxlength="5000" placeholder="SMS / WhatsApp / screenshot text…"></textarea>
+            <label for="caseUrl">Link or QR payload (optional)</label>
+            <input id="caseUrl" type="text" maxlength="2048" placeholder="https://… or upi://pay?…">
+            <label for="casePhone">Caller / sender number (optional)</label>
+            <input id="casePhone" type="tel" maxlength="20" placeholder="+91 98765 43210">
+            <label for="caseCall">Call notes / transcript (optional)</label>
+            <textarea id="caseCall" rows="2" maxlength="2000" placeholder="What the caller asked you to do…"></textarea>
+            <button id="caseGo" class="primary block">Analyze combined evidence</button>
+            <div id="caseTimelineBox" class="card" style="margin-top:16px">
+              <div class="apex-bar">
+                <h3 style="margin:0">Incident Timeline (Local)</h3>
+                <button id="caseClearBtn" type="button" class="small-btn">Clear</button>
+              </div>
+              <div id="caseTimelineList" class="small" style="margin-top:10px"></div>
+            </div>
           </div>
 
           <div id="result" aria-live="polite"></div>
@@ -272,8 +293,8 @@
             <h2>01 / Theme (Industrial Swiss Grid)</h2>
             <label for="themeSelect">Color palette &amp; mode</label>
             <select id="themeSelect">
-              <option value="dark-1">Dark 1 — Red / Black / White / Grey</option>
-              <option value="dark-2">Dark 2 — Green / Black / Beige</option>
+              <option value="dark-1">Dark 1 — Graphite / Steel Blue / Muted Amber</option>
+              <option value="dark-2">Dark 2 — Charcoal / Slate Sage / Beige</option>
               <option value="light-1">Light 1 — Beige / Grey / Green</option>
               <option value="light-2">Light 2 — Blue &amp; Yellow</option>
             </select>

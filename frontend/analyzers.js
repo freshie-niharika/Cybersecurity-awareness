@@ -361,5 +361,44 @@
     return scoreToResult(F, 'No known scam pattern found', (RULES_VERIFY && RULES_VERIFY.verify) || {}, 'Detectable', 'Checked on-device.');
   }
 
-  window.SSAnalyzers = { analyzeLinkLocal, analyzeQRPayload, analyzeNumberLocal, analyzeAPKFile, analyzeTextLocal };
+  async function analyzeCaseLocal({ text, url, phone, call_transcript }) {
+    const parts = [];
+    const channels = [];
+    let flagged = 0;
+    if (text && text.trim()) {
+      channels.push('message');
+      const tr = await analyzeTextLocal(text);
+      if (tr.risk !== 'Low') flagged++;
+      parts.push(...tr.reasons.map(r => ({ w: tr.risk === 'High' ? 3 : tr.risk === 'Medium' ? 2 : 0, reason: r, cat: tr.category, tac: tr.manipulation_tactic })));
+    }
+    if (url && url.trim()) {
+      channels.push('link');
+      const lr = /^upi:\/\//i.test(url.trim()) ? analyzeQRPayload(url.trim()) : analyzeLinkLocal(url.trim());
+      if (lr.risk !== 'Low') flagged++;
+      parts.push(...lr.reasons.map(r => ({ w: lr.risk === 'High' ? 3 : lr.risk === 'Medium' ? 2 : 0, reason: r, cat: lr.category, tac: lr.manipulation_tactic })));
+    }
+    if (call_transcript && call_transcript.trim()) {
+      channels.push('call');
+      const cr = await analyzeTextLocal(call_transcript);
+      if (cr.risk !== 'Low') flagged++;
+      parts.push(...cr.reasons.map(r => ({ w: cr.risk === 'High' ? 3 : cr.risk === 'Medium' ? 2 : 0, reason: r, cat: cr.category, tac: cr.manipulation_tactic })));
+    }
+    if (phone && phone.trim()) {
+      channels.push('phone');
+      const nr = analyzeNumberLocal(phone.trim(), null);
+      if (nr.risk !== 'Low') flagged++;
+      parts.push(...nr.reasons.map(r => ({ w: nr.risk === 'High' ? 3 : nr.risk === 'Medium' ? 2 : 0, reason: r, cat: nr.category, tac: nr.manipulation_tactic })));
+    }
+    if (!channels.length) throw new Error('Enter at least one piece of evidence (message, link, phone, or call transcript).');
+    if (flagged >= 2) {
+      parts.unshift({ w: 3, reason: `Cross-channel correlation: ${flagged} independent channels show risk signals together.`, cat: parts.find(p => p.cat)?.cat || 'Multi-channel scam', tac: 'Multi-channel attack' });
+    }
+    return {
+      ...scoreToResult(parts, 'No known scam pattern found', (RULES_VERIFY && RULES_VERIFY.verify) || {}, 'Detectable', `Cross-channel check across: ${channels.join(', ')}.`),
+      channels_checked: channels,
+      flagged_channels: flagged,
+    };
+  }
+
+  window.SSAnalyzers = { analyzeLinkLocal, analyzeQRPayload, analyzeNumberLocal, analyzeAPKFile, analyzeTextLocal, analyzeCaseLocal };
 })();
