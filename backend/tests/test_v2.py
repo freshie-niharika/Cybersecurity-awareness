@@ -57,3 +57,21 @@ def test_reputation_check_validation():
     assert c.get("/reputation/check", params={"target_type": "invalid", "target": "123"}).status_code == 422
     r = c.get("/reputation/check", params={"target_type": "phone", "target": "9876543210"})
     assert r.status_code == 200 and "independent_reports" in r.json()
+
+
+def test_email_register_login_me_logout_flow():
+    import uuid
+    email = f"test_{uuid.uuid4().hex[:8]}@example.com"
+    r1 = c.post("/auth/register", json={"email": email, "password": "StrongPass1!"})
+    assert r1.status_code == 200 and r1.json()["token"]
+    tok = r1.json()["token"]
+    assert c.get("/auth/me", headers={"Authorization": f"Bearer {tok}"}).json()["email"] == email
+    # Login with wrong password fails generically
+    assert c.post("/auth/login", json={"email": email, "password": "WrongPass1!"}).status_code == 401
+    # Login with right password succeeds
+    r2 = c.post("/auth/login", json={"email": email, "password": "StrongPass1!"})
+    assert r2.status_code == 200 and r2.json()["token"]
+    tok2 = r2.json()["token"]
+    # Logout revokes session
+    assert c.post("/auth/logout", headers={"Authorization": f"Bearer {tok2}"}).status_code == 200
+    assert c.get("/auth/me", headers={"Authorization": f"Bearer {tok2}"}).status_code == 401

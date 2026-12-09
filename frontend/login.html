@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="dark-1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Sign in — ScamShield</title>
+</head>
+<body>
+  <header class="top">
+    <div class="top-left">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5v-6l8-3z" />
+          <path class="tick" d="M8.5 12l2.5 2.5 4.5-5" />
+        </svg>
+        <span>ScamShield</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <a href="index.html" class="net-badge" style="text-decoration:none;color:inherit">BACK TO APP</a>
+    </div>
+  </header>
+
+  <main style="max-width:480px">
+    <div class="intro">
+      <h1>Sign in or Create Account</h1>
+      <p>Sign in once when online; your session works offline afterward. Or continue as Guest with zero server data.</p>
+    </div>
+
+    <div class="card">
+      <div class="seg" role="tablist" aria-label="Sign-in method">
+        <button role="tab" data-authmode="email" class="on" aria-selected="true">Email + Password</button>
+        <button role="tab" data-authmode="phone" aria-selected="false">Phone + OTP</button>
+      </div>
+
+      <div id="auth-email">
+        <form id="emailAuthForm">
+          <label>Email<input id="authEmail" type="email" maxlength="254" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="authPass" type="password" minlength="8" maxlength="128" autocomplete="current-password" required placeholder="At least 8 chars, letter + number/symbol"></label>
+          <div class="row">
+            <button type="submit" data-action="login" class="primary">Sign in</button>
+            <button type="submit" data-action="register">Create account</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="auth-phone" class="hidden">
+        <form id="otpReqForm">
+          <label>Indian Mobile Number<input id="authPhone" type="tel" maxlength="20" autocomplete="tel" required placeholder="+91 98765 43210"></label>
+          <button type="submit" class="primary block">Request 6-digit OTP</button>
+          <p class="small">Requires internet. In dev mode, OTP prints to the server console (TODO-VERIFY real SMS provider).</p>
+        </form>
+        <form id="otpVerifyForm" class="hidden">
+          <label>6-digit OTP<input id="authOtp" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" required placeholder="123456"></label>
+          <button type="submit" class="primary block">Verify OTP &amp; Sign in</button>
+          <p class="small">Expires in 5 minutes. Max 3 attempts.</p>
+        </form>
+      </div>
+
+      <p id="authMsg" class="small" role="status"></p>
+      <hr class="rule">
+      <button id="guestBtn" type="button" class="block">Continue as Guest (device only, no server account)</button>
+    </div>
+  </main>
+
+  <script src="login.js"></script>
+</body>
+</html>

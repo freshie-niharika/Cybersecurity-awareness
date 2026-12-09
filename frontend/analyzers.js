@@ -238,5 +238,128 @@
     );
   }
 
-  window.SSAnalyzers = { analyzeLinkLocal, analyzeQRPayload, analyzeNumberLocal, analyzeAPKFile };
+  let SIGNALS_CFG = null;
+  let RULES_VERIFY = null;
+
+  async function loadSignals() {
+    if (!SIGNALS_CFG) SIGNALS_CFG = await fetch('data/signals.json').then(r => r.json());
+    if (!RULES_VERIFY) RULES_VERIFY = await fetch('data/rules.json').then(r => r.json()).catch(() => ({ verify: {} }));
+    return SIGNALS_CFG;
+  }
+
+  function normalizeText(text, cfg) {
+    let t = (text || '').normalize('NFKC')
+      .replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    for (const w of (cfg.spaced_words || [])) {
+      const rx = new RegExp('(?<![a-z0-9])' + w.split('').join('[\\s.\\-_]*') + '(?![a-z0-9])', 'gi');
+      t = t.replace(rx, w);
+    }
+    const map = cfg.obfuscation_map || {};
+    t = t.replace(/[a-z0-9$@]+/g, tok => {
+      if (!/[a-z]/.test(tok)) return tok;
+      return tok.split('').map(ch => map[ch] || ch).join('');
+    });
+    return t;
+  }
+
+  function comboCategory(groups, norm) {
+    if (groups.has('AUTHORITY') && groups.has('THREAT') && (groups.has('SECRECY') || groups.has('MONEY_ASK'))) return 'Digital arrest / authority impersonation';
+    if (groups.has('PARCEL') && (groups.has('AUTHORITY') || groups.has('MONEY_ASK') || groups.has('URGENCY') || groups.has('THREAT'))) return 'Parcel / courier scam';
+    if (groups.has('FAMILY_EMERGENCY') && (groups.has('URGENCY') || groups.has('MONEY_ASK') || groups.has('SECRECY'))) return 'Family emergency / voice-clone scam';
+    if (groups.has('MONEY_ASK') && groups.has('TASK_JOB')) return 'Fake job / task scam';
+    if (groups.has('LOAN_HARASSMENT')) return 'Loan / advance-fee scam';
+    if (groups.has('INVESTMENT')) return 'Investment / trading scam';
+    if (groups.has('REMOTE_ACCESS')) return 'Remote-access app scam';
+    if (groups.has('PRIZE')) return 'Lottery / prize scam';
+    if ((groups.has('THREAT') || groups.has('AUTHORITY')) && (groups.has('URGENCY') || groups.has('LINK') || groups.has('CONTACT_ASK') || groups.has('CREDENTIAL'))) {
+      if (/\b(electricity|power|gas|water|broadband|fastag|dth|bijli|bescom|msedcl)\b/.test(norm)) return 'Utility bill / disconnection scam';
+      if (/\b(kyc|pan|aadhaar|aadhar|account|a\/c|khata|sim|card|upi|refund|tax|itr|gst)\b/.test(norm)) return 'KYC / UPI refund / account-block fraud';
+      return groups.has('AUTHORITY') ? 'Digital arrest / authority impersonation' : 'KYC / UPI refund / account-block fraud';
+    }
+    if (groups.has('CREDENTIAL')) return 'OTP / PIN fraud';
+    if (groups.has('TASK_JOB')) return 'Fake job / task scam';
+    if (groups.has('PARCEL')) return 'Parcel / courier scam';
+    if (groups.has('LINK')) return 'Suspicious link (possible phishing)';
+    if (groups.has('THREAT')) return /\b(nude|private|intimate|morphed)\b/.test(norm) ? 'Blackmail / sextortion' : 'Digital arrest / authority impersonation';
+    return 'No known scam pattern found';
+  }
+
+  async function analyzeTextLocal(text) {
+    if (!text || !text.trim()) throw new Error('Enter a message to check.');
+    const cfg = await loadSignals();
+    const rawClean = text.normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '').trim();
+    const urlRx = /(https?:\/\/|www\.)[^\s<>"']+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(xyz|top|click|link|icu|cc|vip|cfd|sbs|in|com|org|net)\b[^\s<>"']*/gi;
+    const urls = (rawClean.match(urlRx) || []).slice(0, 3);
+
+    const norm = normalizeText(text, cfg);
+    const advRx = new RegExp(cfg.advisory_pattern, 'i');
+    const txnRx = new RegExp(cfg.txn_alert_pattern, 'i');
+    const otpDelRx = new RegExp(cfg.otp_delivery_pattern, 'i');
+    const advisory = advRx.test(norm);
+    const scanCred = norm.replace(new RegExp(cfg.advisory_pattern, 'ig'), ' ');
+
+    const groups = new Set();
+    let F = [];
+    for (const [gname, gdata] of Object.entries(cfg.signals || {})) {
+      const target = gname === 'CREDENTIAL' ? scanCred : norm;
+      const hits = [];
+      for (const p of (gdata.patterns || [])) {
+        const rx = new RegExp(p, 'gi');
+        let m;
+        while ((m = rx.exec(target)) !== null) {
+          const s = m[0].trim();
+          if (s && !hits.includes(s)) hits.push(s);
+          if (hits.length >= 2) break;
+        }
+        if (hits.length >= 2) break;
+      }
+      if (hits.length) {
+        groups.add(gname);
+        const hl = hits.slice(0, 2).map(h => `"${h}"`).join(', ');
+        F.push({ w: gdata.weight, reason: `[${gname}] ${gdata.label} (Matched: ${hl})`, cat: null, tac: gdata.tactic });
+      }
+    }
+
+    let linkTotal = 0;
+    if (urls.length) {
+      groups.add('LINK');
+      F.push({ w: 1, reason: `[LINK] Contains a link (Matched: "${urls[0].slice(0, 60)}"). Verify via the official app instead.`, cat: 'Suspicious link (possible phishing)', tac: 'Redirect to scammer' });
+      for (const u of urls) {
+        try {
+          const lr = analyzeLinkLocal(u);
+          if (lr.risk !== 'Low') {
+            for (const r of lr.reasons.slice(0, 2)) {
+              if (linkTotal < 6) { const add = lr.risk === 'High' ? 3 : 2; linkTotal += add; F.push({ w: add, reason: r, cat: lr.category, tac: lr.manipulation_tactic }); }
+            }
+          }
+        } catch { /* ignore unparseable URL */ }
+      }
+    }
+
+    const cat = comboCategory(groups, norm);
+    if (groups.size >= 3) {
+      F.push({ w: 2, reason: `Multiple scam signals combined (${[...groups].sort().join(', ')}).`, cat, tac: 'Multi-signal coercion' });
+    }
+    F.forEach(f => { if (f.w > 0 && !f.cat) f.cat = cat; });
+
+    const isGenuineInfo = (txnRx.test(norm) || otpDelRx.test(norm)) && advisory;
+    const scamCore = [...groups].filter(g => g !== 'URGENCY' && g !== 'CONTACT_ASK');
+    if (isGenuineInfo && !scamCore.length) {
+      F = F.map(f => ({ ...f, w: 0, cat: null }));
+    }
+    if (advisory && !groups.has('CREDENTIAL')) {
+      F.push({ w: 0, reason: 'Note: the message warns you NOT to share OTP/PIN, which genuine alerts do. Still verify in your official app.' });
+    }
+    if (txnRx.test(norm)) {
+      F.push({ w: 0, reason: 'Note: reads like a transaction alert. Confirm the amount in your own banking app, not via links here.' });
+    }
+    return scoreToResult(F, 'No known scam pattern found', (RULES_VERIFY && RULES_VERIFY.verify) || {}, 'Detectable', 'Checked on-device.');
+  }
+
+  window.SSAnalyzers = { analyzeLinkLocal, analyzeQRPayload, analyzeNumberLocal, analyzeAPKFile, analyzeTextLocal };
 })();

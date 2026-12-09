@@ -2,6 +2,13 @@
 
 All notable changes to ScamShield will be documented in this file.
 
+## [Unreleased] - Bug-Fix Pass (Fixes A, B, C, D)
+### Fixed
+- **Fix A (Check Engine)**: Externalized signal-group keywords (English, Hinglish, Hindi, Kannada) to `backend/config/signals.json` & `frontend/data/signals.json`; added full input normalization (NFKC, zero-width strip, lowercase, space collapse, obfuscation map, spaced-letter collapse), signal-combination category rules, matched-text highlighting, genuine alert/OTP-delivery guard, visible empty-input errors, and `eval/holdout.tsv` + `backend/tests/test_fix_a.py`.
+- **Fix B (Screenshot Pipeline)**: Bundled local Tesseract.js (`vendor/tesseract/*`), `eng`/`hin`/`kan` traineddata (`vendor/tessdata/*`), and `jsQR.min.js` for 100% offline OCR & QR decoding; added image preprocessing (EXIF auto-orientation, scaling, grayscale/contrast, optional threshold), OCR confidence display, automatic Fix A analysis on extracted text, and `"Could not read text from this image"` guard.
+- **Fix C (Apex Floating Widget)**: Moved Apex from the sidebar tab to a floating bottom-right corner button (`#apexFab`) and collapsible corner drawer (`#apexWidget`) accessible from any screen.
+- **Fix D (Separate Sign-in Page & SQLite Fallback)**: Added standalone `frontend/login.html` + `frontend/login.js` and `backend/app/local_db.py` SQLite fallback when `DATABASE_URL` is unset so Email+Password and Phone+OTP work out of the box without Postgres.
+
 ## [Unreleased] - Phases 4–9 (Learn/FAQ/Apex, Detection Matrix, Privacy Dashboard, Swiss Grid Themes, APK/Call, Eval/Hardening)
 ### Added
 - **Phase 4**:

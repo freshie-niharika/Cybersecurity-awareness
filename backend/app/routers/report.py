@@ -1,6 +1,7 @@
 """Report a number or link. Only a salted Argon2 hash is stored, never the raw value."""
 from fastapi import APIRouter, Depends, HTTPException
-from ..db import user_conn
+from ..db import get_pool, user_conn
+from .. import local_db
 from ..schemas import ReportRequest, ReportSyncRequest
 from ..security import current_user, hash_target, normalize_phone, normalize_url, rate_limit
 
@@ -21,6 +22,13 @@ def report(req: ReportRequest, uid: str = Depends(current_user)):
     except ValueError as e:
         raise HTTPException(422, str(e))
     h = hash_target(req.target_type, norm)
+    if get_pool() is None:
+        if not local_db.has_reporting_consent(uid):
+            raise HTTPException(403, "Reporting consent required")
+        local_db.insert_report(uid, req.target_type, h, req.category)
+        n = local_db.report_count(req.target_type, h)
+        return {"status": "recorded", "independent_reports": n,
+                "note": "Thank you. Your report stores only an irreversible hash, not the number or link itself."}
     with user_conn(uid) as conn:
         if not _has_reporting_consent(conn):
             raise HTTPException(403, "Reporting consent required")
@@ -38,6 +46,18 @@ def report(req: ReportRequest, uid: str = Depends(current_user)):
 def sync_reports(req: ReportSyncRequest, uid: str = Depends(current_user)):
     synced = 0
     skipped = 0
+    if get_pool() is None:
+        if not local_db.has_reporting_consent(uid):
+            raise HTTPException(403, "Reporting consent required")
+        for item in req.items:
+            try:
+                norm = normalize_phone(item.target) if item.target_type == "phone" else normalize_url(item.target)
+            except ValueError:
+                skipped += 1
+                continue
+            local_db.insert_report(uid, item.target_type, hash_target(item.target_type, norm), item.category)
+            synced += 1
+        return {"status": "synced", "synced": synced, "skipped": skipped}
     with user_conn(uid) as conn:
         if not _has_reporting_consent(conn):
             raise HTTPException(403, "Reporting consent required")

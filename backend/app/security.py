@@ -135,6 +135,10 @@ def decode_token(cred: Optional[HTTPAuthorizationCredentials]) -> Tuple[str, Opt
                 raise
             except Exception:
                 raise HTTPException(503, "Database unavailable")
+        else:
+            from . import local_db
+            if not local_db.session_valid(sid, uid):
+                raise HTTPException(401, "Session expired or signed out")
     return uid, sid
 
 

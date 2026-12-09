@@ -8,7 +8,8 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..config import settings
-from ..db import user_conn
+from ..db import get_pool, user_conn
+from .. import local_db
 from ..schemas import LoginRequest, OtpRequest, OtpVerifyRequest, RegisterRequest
 from ..security import (
     current_session, current_user, hash_otp, hash_password, hash_target,
@@ -56,6 +57,14 @@ def register(req: RegisterRequest):
 
     uid = str(uuid.uuid4())
     pw_hash = hash_password(req.password)
+    if get_pool() is None:
+        if not local_db.create_email_user(uid, email, pw_hash):
+            raise HTTPException(400, "Could not create account with these details")
+        sid = str(uuid.uuid4())
+        token = make_token(uid, sid)
+        local_db.create_session(sid, uid, hash_token(token), datetime.now(timezone.utc) + timedelta(days=SESSION_TTL_DAYS))
+        return {"user_id": uid, "token": token, "auth_method": "email", "email": email}
+
     try:
         with user_conn(uid) as conn:
             conn.execute(
@@ -77,6 +86,16 @@ def login(req: LoginRequest):
         email = normalize_email(req.email)
     except ValueError:
         raise HTTPException(401, "Invalid email or password")
+
+    if get_pool() is None:
+        row = local_db.lookup_email_user(email)
+        uid_found, pw_hash = row if row else (None, None)
+        if not verify_password(pw_hash, req.password) or not uid_found:
+            raise HTTPException(401, "Invalid email or password")
+        sid = str(uuid.uuid4())
+        token = make_token(uid_found, sid)
+        local_db.create_session(sid, uid_found, hash_token(token), datetime.now(timezone.utc) + timedelta(days=SESSION_TTL_DAYS))
+        return {"user_id": uid_found, "token": token, "auth_method": "email", "email": email}
 
     with user_conn(None) as conn:
         row = conn.execute("SELECT user_id, pw_hash FROM auth_lookup_email(%s)", (email,)).fetchone()
@@ -104,11 +123,14 @@ def request_otp(req: OtpRequest):
     o_hash = hash_otp(p_hash, otp)
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=OTP_TTL_SECONDS)
 
-    with user_conn(None) as conn:
-        created = conn.execute(
-            "SELECT auth_create_otp(%s, %s, %s, %s)",
-            (p_hash, o_hash, expires_at, OTP_RESEND_COOLDOWN),
-        ).fetchone()[0]
+    if get_pool() is None:
+        created = local_db.create_otp(p_hash, o_hash, expires_at, OTP_RESEND_COOLDOWN)
+    else:
+        with user_conn(None) as conn:
+            created = conn.execute(
+                "SELECT auth_create_otp(%s, %s, %s, %s)",
+                (p_hash, o_hash, expires_at, OTP_RESEND_COOLDOWN),
+            ).fetchone()[0]
     if not created:
         raise HTTPException(429, "Please wait before requesting another OTP")
 
@@ -132,6 +154,15 @@ def verify_otp(req: OtpVerifyRequest):
     o_hash = hash_otp(p_hash, req.otp)
     masked = mask_phone(phone)
 
+    if get_pool() is None:
+        uid = local_db.verify_otp(p_hash, o_hash, masked)
+        if not uid:
+            raise HTTPException(401, "Invalid or expired OTP")
+        sid = str(uuid.uuid4())
+        token = make_token(uid, sid)
+        local_db.create_session(sid, uid, hash_token(token), datetime.now(timezone.utc) + timedelta(days=SESSION_TTL_DAYS))
+        return {"user_id": uid, "token": token, "auth_method": "phone", "phone_masked": masked}
+
     with user_conn(None) as conn:
         uid = conn.execute("SELECT auth_verify_otp(%s, %s, %s)", (p_hash, o_hash, masked)).fetchone()[0]
     if not uid:
@@ -147,13 +178,21 @@ def verify_otp(req: OtpVerifyRequest):
 def logout(sess=Depends(current_session)):
     uid, sid = sess
     if sid:
-        with user_conn(uid) as conn:
-            conn.execute("UPDATE sessions SET revoked_at = now() WHERE id = %s AND user_id = %s", (sid, uid))
+        if get_pool() is None:
+            local_db.revoke_session(sid, uid)
+        else:
+            with user_conn(uid) as conn:
+                conn.execute("UPDATE sessions SET revoked_at = now() WHERE id = %s AND user_id = %s", (sid, uid))
     return {"status": "logged_out"}
 
 
 @router.get("/me")
 def me(uid: str = Depends(current_user)):
+    if get_pool() is None:
+        u = local_db.get_user(uid)
+        if not u:
+            raise HTTPException(404, "Account not found")
+        return {"user_id": uid, **u}
     with user_conn(uid) as conn:
         row = conn.execute(
             "SELECT auth_method, email, phone_masked, created_at FROM app_users WHERE id = %s",

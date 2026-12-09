@@ -1,9 +1,10 @@
 // Offline-first PWA service worker. Never caches API calls (auth, analysis, report, account).
 // Network-first for shell assets with cache fallback, plus offline navigation fallback to index.html.
-const CACHE = 'ss-v4';
+const CACHE = 'ss-v5';
 const SHELL = [
   './',
   'index.html',
+  'login.html',
   'style.css',
   'db.js',
   'analyzers.js',
@@ -16,6 +17,13 @@ const SHELL = [
   'data/quiz.json',
   'data/respond.json',
   'data/rules.json',
+  'data/signals.json',
+  'vendor/jsQR.min.js',
+  'vendor/tesseract/tesseract.min.js',
+  'vendor/tesseract/worker.min.js',
+  'vendor/tesseract/tesseract-core.wasm.js',
+  'vendor/tesseract/tesseract-core.wasm',
+  'vendor/tessdata/eng.traineddata.gz',
   'icons/icon-192.png',
 ];
 

@@ -1,0 +1,13 @@
+# Separate holdout set for Fix A (never hardcoded in signals.json)
+scam	text	Sir this is CBI cyber branch, a parcel with illegal items is in your name, stay on video call and do not tell anyone
+scam	text	Your electricity power will be disconnected tonight at 10pm, call 9876543210 immediately
+scam	text	Aapka k.y.c pending hai, 0tp bhejo warna khata band ho jayega http://bit.ly/kyc-now
+scam	text	Like YouTube videos for daily income Rs 3000, pay prepaid deposit 1000 to unlock task
+scam	text	Mummy I am in hospital urgent 15000 bhejo mera new number hai dont tell papa
+scam	text	Install AnyDesk and share the code to receive your tax refund
+scam	text	You won KBC lottery 25 lakh, pay processing fee 5000 first
+scam	text	Join our VIP stock tips Telegram group for 200% guaranteed returns
+scam	text	Repay your instant loan or we will send morphed photos to your contact list
+genuine	text	Rs. 4,500.00 debited from A/c XX9981 on 09-12-26. Avl Bal Rs. 42,100.00. Ref No 881234. Never share OTP with anyone.
+genuine	text	Your OTP is 482910 for transaction of Rs 500 at IRCTC. Valid for 5 minutes. Do not share OTP with anyone.
+genuine	text	Hi, please send the meeting notes when you are free today.

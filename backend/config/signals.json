@@ -1,0 +1,145 @@
+{
+  "_note": "Editable signal groups for ScamShield Check Engine (English + transliterated Hinglish + Hindi/Kannada). Never hardcode test fixtures here.",
+  "obfuscation_map": {
+    "0": "o",
+    "1": "l",
+    "3": "e",
+    "5": "s",
+    "$": "s",
+    "@": "a"
+  },
+  "spaced_words": ["kyc", "otp", "pin", "cvv", "upi", "sbi", "rbi", "cbi", "fir", "apk", "block", "bank", "pan"],
+  "signals": {
+    "AUTHORITY": {
+      "weight": 2,
+      "tactic": "Authority impersonation",
+      "label": "Claims to be police, CBI, customs, bank, or courier authority",
+      "patterns": [
+        "\\b(police|cbi|ncb|ed|enforcement directorate|customs|trai|rbi|income tax|it dept|cyber ?crime|cyber ?cell|supreme court|high court|magistrate)\\b",
+        "\\b(bank officer|kyc department|customer care|fedex|dhl|blue ?dart|india post|bescom|msedcl|tata power)\\b",
+        "\\b(adhikari|thana|kendra sarkar)\\b"
+      ]
+    },
+    "THREAT": {
+      "weight": 3,
+      "tactic": "Fear + coercion",
+      "label": "Threatens arrest, account/SIM/utility block, legal action, or leak",
+      "patterns": [
+        "\\bdigital[\\s-]*arrest\\b|डिजिटल\\s*अरेस्ट|ಡಿಜಿಟಲ್\\s*ಅರೆಸ್ಟ್",
+        "\\b(arrest(ed)?|warrant|fir|money[\\s-]*laundering|contraband|illegal|drugs|seized|legal action|court case)\\b|गिरफ्तार|ಬಂಧ",
+        "\\b(account|a/c|khata|sim|card|upi|wallet|kyc|pan|aadhaar|aadhar|electricity|power|gas|fastag)\\b[^.\\n]{0,45}\\b(block(ed)?|suspend(ed)?|deactivat\\w*|freez\\w*|frozen|disconnect\\w*|cut|band|expire[sd]?|pending)\\b",
+        "\\b(band ho jayega|khata band|sim band|bijli kat)\\b|खाता[^.\\n]{0,20}(बंद|ब्लॉक)|ಬ್ಲಾಕ್",
+        "\\b(nude|private|intimate|morphed)\\b[^.\\n]{0,35}\\b(video|photo|pic|image)s?\\b[^.\\n]{0,45}\\b(leak|viral|share|contacts|send)\\b"
+      ]
+    },
+    "URGENCY": {
+      "weight": 2,
+      "tactic": "Urgency",
+      "label": "Pressures you to act immediately or within hours",
+      "patterns": [
+        "\\b(urgent(ly)?|immediately|right now|today only|tonight|last chance|act now|asap|within \\d+\\s*(hours?|hrs?|minutes?|mins?))\\b",
+        "\\b(turant|jaldi|abhi|aaj hi|24 ghante)\\b|तुरंत|अभी|जल्दी|ತಕ್ಷಣ|ಈಗಲೇ"
+      ]
+    },
+    "SECRECY": {
+      "weight": 3,
+      "tactic": "Isolation / secrecy",
+      "label": "Tells you not to tell family or not to disconnect",
+      "patterns": [
+        "\\b(don'?t|do not) (tell|inform|disconnect|hang up|leave)\\b|\\bstay on (the )?(video )?call\\b|\\bkeep (this )?(secret|confidential)\\b|\\bisolate yourself\\b",
+        "\\b(kisi ko mat batana|kisi ko na batayein|phone mat katna|call mat katna)\\b"
+      ]
+    },
+    "CREDENTIAL": {
+      "weight": 4,
+      "tactic": "Credential harvesting",
+      "label": "Asks you to share or enter an OTP, PIN, CVV, or password",
+      "patterns": [
+        "\\b(share|send|tell|give|provide|read(?: out)?|forward|reply with|enter|submit|bhej\\w*|bata\\w*|dijiye)\\b[^.\\n]{0,35}\\b(otp|pin|cvv|password|passcode|mpin|upi pin)\\b",
+        "\\b(otp|pin|cvv|mpin)\\b[^.\\n]{0,25}\\b(share|send|bhej\\w*|bata\\w*|dijiye|batayein|karo|de)\\b|ओटीपी[^.\\n]{0,20}(बता|भेज|शेयर)|ಒಟಿಪಿ[^.\\n]{0,20}(ಹೇಳಿ|ಕಳುಹಿಸ|ಹಂಚಿಕೊಳ್ಳ)",
+        "\\b(enter|put|type|approve)\\b[^.\\n]{0,25}\\b(upi pin|collect request)\\b[^.\\n]{0,35}\\b(receive|credit|refund|get)\\b"
+      ]
+    },
+    "MONEY_ASK": {
+      "weight": 3,
+      "tactic": "Financial extraction",
+      "label": "Asks for a money transfer, fee, deposit, or 'safe account' payment",
+      "patterns": [
+        "\\b(safe|secure|rbi|verification|supervision)\\s+account\\b",
+        "\\b(clearance|processing|registration|customs|release|delivery|insurance|tax|gst|security)\\s+(fee|charge|deposit)s?\\b",
+        "\\b(transfer|send|pay|deposit|bhejo|bhejiye)\\b[^.\\n]{0,30}\\b(rs\\.?|inr|₹|\\d{3,}|money|amount|fee|ransom)\\b"
+      ]
+    },
+    "PRIZE": {
+      "weight": 4,
+      "tactic": "Greed",
+      "label": "Claims you won a lottery, prize, or unclaimed reward",
+      "patterns": [
+        "\\b(you (have )?won|congrat\\w*[^.\\n]{0,35}\\b(won|winner|prize|reward|lottery|iphone|cashback)\\b|lucky (draw|winner)|kbc|free iphone|claim (your|the) (prize|reward)|reward points?[^.\\n]{0,30}(expire|redeem))\\b",
+        "\\b(inam|jeeta|lottery)\\b|लॉटरी|इनाम|ಲಾಟರಿ|ಬಹುಮಾನ"
+      ]
+    },
+    "CONTACT_ASK": {
+      "weight": 2,
+      "tactic": "Redirect to scammer",
+      "label": "Asks you to call or WhatsApp a personal mobile number",
+      "patterns": [
+        "\\b(call|whatsapp|contact|dial|sampark)\\b[^.\\n]{0,25}(\\+?91[\\s-]?)?[6-9]\\d{9}\\b",
+        "\\b(call this number|is number par call)\\b"
+      ]
+    },
+    "REMOTE_ACCESS": {
+      "weight": 4,
+      "tactic": "Control of your device",
+      "label": "Asks you to install AnyDesk/TeamViewer, share screen, or install an .apk",
+      "patterns": [
+        "\\b(anydesk|teamviewer|quick ?support|rustdesk|screen ?shar\\w*|\\.apk)\\b",
+        "\\b(download|install)\\b[^.\\n]{0,35}\\b(apk|app)\\b[^.\\n]{0,25}\\b(link|whatsapp)\\b"
+      ]
+    },
+    "TASK_JOB": {
+      "weight": 3,
+      "tactic": "Greed / advance-fee",
+      "label": "Offers easy daily pay for liking/reviewing tasks or prepaid job deposits",
+      "patterns": [
+        "\\b(work from home|part[- ]time job|task[- ]based|like (and )?(subscribe )?(videos?|youtube)|review(ing)? hotels|earn [₹rs.\\s]*\\d[\\d,]*\\s*(per day|daily|/day)|daily (income|payout)|prepaid (task|deposit)|telegram (group|channel))\\b"
+      ]
+    },
+    "FAMILY_EMERGENCY": {
+      "weight": 3,
+      "tactic": "Trust (fake relative)",
+      "label": "Urgent emergency money request from a 'new number' posing as family",
+      "patterns": [
+        "\\b(this is my new number|mera new number|i am in (trouble|hospital|custody|accident)|bhaiya|papa|mummy|mama|beta)\\b[^.\\n]{0,60}\\b(urgent|help|money|paisa|paise|transfer|bhejo)\\b"
+      ]
+    },
+    "INVESTMENT": {
+      "weight": 4,
+      "tactic": "Greed",
+      "label": "Promises guaranteed returns or VIP stock/crypto trading tips",
+      "patterns": [
+        "\\b(guaranteed (returns?|profits?|income)|double your (money|investment)|\\b\\d{2,3}\\s?% (returns?|profits?)|(vip|premium) (group|tips|signals)|ipo quota)\\b"
+      ]
+    },
+    "LOAN_HARASSMENT": {
+      "weight": 4,
+      "tactic": "Fear + shame",
+      "label": "Instant loan lure or contact-list/morphed-photo harassment",
+      "patterns": [
+        "\\b(instant loan|loan without (documents|cibil|kyc)|pre-?approved loan)\\b",
+        "\\b(contact list|all contacts|morphed photo)\\b[^.\\n]{0,35}\\b(repay|send|viral|shame)\\b"
+      ]
+    },
+    "PARCEL": {
+      "weight": 2,
+      "tactic": "Fear + urgency",
+      "label": "Claims a parcel/courier in your name is held at customs",
+      "patterns": [
+        "\\b(parcel|package|courier|consignment|shipment)\\b[^.\\n]{0,60}\\b(held|stuck|seized|customs|contraband|drugs|passport|redeliver)\\b"
+      ]
+    }
+  },
+  "advisory_pattern": "\\b(do not|don'?t|never|dont|kisi ko na|mat)\\b[^.\\n]{0,25}\\b(share|disclose|give|tell|batayein|batayen|batao)\\b[^.\\n]{0,40}",
+  "txn_alert_pattern": "\\b(debited|credited|a/c|txn|transaction)\\b[^.\\n]{0,80}\\b(avl\\.? ?bal|balance|ref(erence)? no)\\b",
+  "otp_delivery_pattern": "\\b(your|is) (otp|one time password)\\b[^.\\n]{0,50}\\b(valid for|for transaction|do not share|never share)\\b"
+}

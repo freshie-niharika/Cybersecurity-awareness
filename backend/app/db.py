@@ -43,10 +43,11 @@ def user_conn(user_id: Optional[str]):
 
 
 def report_count(kind: str, target_hash: str) -> Optional[int]:
-    """Independent-reporter count via SECURITY DEFINER fn. None if DB unavailable."""
+    """Independent-reporter count via SECURITY DEFINER fn (or local SQLite fallback)."""
     pool = get_pool()
     if pool is None:
-        return None
+        from . import local_db
+        return local_db.report_count(kind, target_hash)
     try:
         with pool.connection(timeout=2) as conn:
             return conn.execute("SELECT report_count(%s, %s)", (kind, target_hash)).fetchone()[0]

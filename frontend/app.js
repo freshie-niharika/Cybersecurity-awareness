@@ -155,36 +155,12 @@ function renderError(box, e) {
   box.replaceChildren(h('div', { class: 'result err' }, h('div', { class: 'body' }, h('p', {}, errText(e)))));
 }
 
-// ---------- offline message check (same rules as the server, exported to data/rules.json) ----------
-let RULES = null;
+// ---------- offline message check (signal-based engine in SSAnalyzers) ----------
 async function localAnalyze(text) {
-  RULES = RULES || await loadJSON('data/rules.json');
-  const t0 = text.normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '').replace(/[\u2018\u2019]/g, "'");
-  const adv = new RegExp(RULES.advisory, 'i'), scanOtp = t0.replace(new RegExp(RULES.advisory, 'ig'), ' ');
-  const F = [];
-  for (const r of RULES.rules) if (new RegExp(r.pattern, 'i').test(r.id === 'otp_request' ? scanOtp : t0)) F.push({ w: r.weight, reason: r.reason, cat: r.category, tac: r.tactic });
-  if (adv.test(t0) && !F.some(f => f.cat && /OTP/.test(f.cat))) F.push({ w: 0, reason: 'Note: the message warns you NOT to share OTP/PIN, which genuine alerts do. Scammers can copy this wording, so still verify.' });
-  if (new RegExp(RULES.txn_alert, 'i').test(t0)) F.push({ w: 0, reason: 'Note: reads like a normal transaction alert. Check the amount in your own banking app, not via any link here.' });
-  const urls = t0.match(/(https?:\/\/|www\.)[^\s<>"']+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(xyz|top|click|link|icu|cc|vip|cfd|sbs)\b[^\s<>"']*/gi) || [];
-  if (urls.length) {
-    F.push({ w: 1, reason: 'Contains a link. Scam messages push you to tap links instead of using the official app/site.', cat: 'Suspicious link (possible phishing)', tac: 'Redirect to scammer' });
-    if (urls.some(u => /\b(bit\.ly|tinyurl\.com|cutt\.ly|rb\.gy|is\.gd|t\.co|shorturl\.at)\b/i.test(u))) F.push({ w: 2, reason: 'Uses a shortened link, which hides where it really goes.', cat: 'Suspicious link (possible phishing)', tac: 'Redirect to scammer' });
-    if (urls.some(u => /\.(xyz|top|click|link|icu|cc|vip|cfd|sbs)(\/|$|\?)/i.test(u))) F.push({ w: 3, reason: 'The link ends in an address type that scammers use a lot.', cat: 'Suspicious link (possible phishing)', tac: 'Redirect to scammer' });
+  if (!window.SSAnalyzers || !window.SSAnalyzers.analyzeTextLocal) {
+    throw new Error('Analyzer module not loaded.');
   }
-  const scored = F.filter(f => f.w > 0), total = scored.reduce((a, f) => a + f.w, 0);
-  const risk = total >= 6 ? 'High' : total >= 3 ? 'Medium' : 'Low';
-  const cats = {}; scored.forEach(f => { if (f.cat) cats[f.cat] = (cats[f.cat] || 0) + f.w; });
-  const category = Object.keys(cats).sort((a, b) => cats[b] - cats[a])[0] || RULES.none_category;
-  const top = [...scored].sort((a, b) => b.w - a.w)[0];
-  const conf = { Low: 'Low means our rules found no known red flags. It is NOT a guarantee: new scams and short or unusual messages can slip through.',
-    Medium: 'Some warning signs, but genuine alerts can look like this too. Verify before you act.',
-    High: 'Several strong scam signs. This is an automated estimate, not proof. Still verify through the official channel.' }[risk];
-  let score = Math.min(100, total * 10);
-  score = risk === 'Low' ? Math.min(score, 29) : risk === 'Medium' ? Math.max(30, Math.min(score, 59)) : Math.max(60, score);
-  return { risk, score, category, manipulation_tactic: top ? top.tac : 'None detected',
-    reasons: [...F].sort((a, b) => b.w - a.w).map(f => f.reason).concat(F.length ? [] : ['No known scam patterns matched.']),
-    model_notes: null, verify_step: RULES.verify[category] || RULES.verify[RULES.none_category],
-    confidence_note: conf + ' Checked on your phone with the built-in rules because the server could not be reached.' };
+  return window.SSAnalyzers.analyzeTextLocal(text);
 }
 
 // ---------- Check tab ----------
@@ -225,12 +201,21 @@ async function runCheck(kind, payload, box = $('#result')) {
     renderError(box, e);
   }
 }
-$('#linkGo').addEventListener('click', () => { const v = $('#linkIn').value.trim(); if (v) runCheck('link', { url: v }); });
-$('#textGo').addEventListener('click', () => { const v = $('#textIn').value.trim(); if (v) runCheck('text', { text: v, language_hint: lang }); });
+$('#linkGo').addEventListener('click', () => {
+  const v = $('#linkIn').value.trim();
+  if (!v) { renderError($('#result'), new Error('Enter a link or QR payload to check.')); return; }
+  runCheck('link', { url: v });
+});
+$('#textGo').addEventListener('click', () => {
+  const v = $('#textIn').value.trim();
+  if (!v) { renderError($('#result'), new Error('Paste a message to check.')); return; }
+  runCheck('text', { text: v, language_hint: lang });
+});
 if ($('#numGo')) {
   $('#numGo').addEventListener('click', async () => {
     const v = $('#numIn').value.trim();
-    if (!v || !window.SSAnalyzers) return;
+    if (!v) { renderError($('#result'), new Error('Enter a phone number to check.')); return; }
+    if (!window.SSAnalyzers) return;
     const box = $('#result');
     let count = null;
     if (navigator.onLine) {
@@ -247,46 +232,122 @@ if ($('#numGo')) {
   });
 }
 
-// ----- Screenshot: client-side OCR -> reuse text analyzer. QR via BarcodeDetector when available. -----
+// ----- Screenshot: local preprocessing + local QR (BarcodeDetector + jsQR) + local Tesseract OCR -> Fix A analyzer -----
 async function loadImage(file) {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Please choose a PNG, JPG or WebP image.');
   if (file.size > 5 * 1024 * 1024) throw new Error('Image is larger than 5 MB.');
-  const bmp = await createImageBitmap(file).catch(() => { throw new Error('This file is not a valid image.'); });
-  const sc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); // re-draw strips metadata / odd payloads
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    .catch(() => createImageBitmap(file))
+    .catch(() => { throw new Error('This file is not a valid image.'); });
+  const maxDim = Math.max(bmp.width, bmp.height);
+  let sc = Math.min(1, 2000 / maxDim);
+  if (maxDim < 900) sc = Math.min(2.5, 1200 / maxDim);
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * sc);
+  c.height = Math.round(bmp.height * sc);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return c;
 }
-function loadScript(src) {
+
+function preprocessForOCR(srcCanvas, applyThreshold = false) {
+  const c = document.createElement('canvas');
+  c.width = srcCanvas.width;
+  c.height = srcCanvas.height;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(srcCanvas, 0, 0);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    // Contrast boost around midpoint 128
+    g = Math.max(0, Math.min(255, (g - 128) * 1.35 + 128));
+    if (applyThreshold) g = g > 140 ? 255 : 0;
+    d[i] = d[i + 1] = d[i + 2] = g;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
+function loadLocalScript(src, checkGlobal) {
   return new Promise((res, rej) => {
-    if (window.Tesseract) return res();
-    // TODO-VERIFY: add a Subresource Integrity hash for this pinned CDN file, or self-host it.
-    const s = h('script', { src, crossorigin: 'anonymous' }); s.onload = res; s.onerror = () => rej(new Error('Could not load the OCR engine (needs internet once). Paste the text instead.'));
+    if (window[checkGlobal]) return res();
+    const s = h('script', { src });
+    s.onload = res;
+    s.onerror = () => rej(new Error('Could not load local script: ' + src));
     document.head.append(s);
   });
 }
-async function processShotCanvas(canvas, st) {
-  if ($('#shotChecklist')) $('#shotChecklist').classList.remove('hidden');
+
+async function decodeQRFromCanvas(canvas) {
   if ('BarcodeDetector' in window) {
     try {
       const codes = await new BarcodeDetector({ formats: ['qr_code'] }).detect(canvas);
-      if (codes.length) {
-        const val = codes[0].rawValue.slice(0, 2000);
-        const isUpi = /^upi:\/\/pay/i.test(val);
-        $('#qrFound').replaceChildren(
-          h('p', {}, isUpi ? 'UPI PAYMENT QR FOUND (you are about to PAY, not receive): ' : 'QR code found: ', h('code', {}, val)),
-          h('button', { class: 'primary block', onclick: () => runCheck('link', { url: val }) }, 'Check this QR payload')
-        );
-        $('#qrFound').classList.remove('hidden');
-      }
-    } catch { /* QR detection unsupported: fine */ }
+      if (codes.length && codes[0].rawValue) return codes[0].rawValue.slice(0, 2000);
+    } catch { /* fallback to jsQR */ }
   }
-  st.textContent = 'Reading text…';
-  await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-  const langs = { en: 'eng', hi: 'eng+hin', kn: 'eng+kan' }[lang];
-  const { data } = await Tesseract.recognize(canvas, langs, { logger: m => { if (m.status) st.textContent = m.status + ' ' + Math.round((m.progress || 0) * 100) + '%'; } });
-  st.textContent = 'Text read. Fix any mistakes, then check.';
-  $('#shotText').value = (data.text || '').slice(0, 5000); $('#shotText').classList.remove('hidden'); $('#shotGo').classList.remove('hidden');
+  try {
+    await loadLocalScript('vendor/jsQR.min.js', 'jsQR');
+    if (window.jsQR) {
+      const ctx = canvas.getContext('2d');
+      const id = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = window.jsQR(id.data, canvas.width, canvas.height);
+      if (code && code.data) return code.data.slice(0, 2000);
+    }
+  } catch { /* no QR */ }
+  return null;
+}
+
+async function processShotCanvas(canvas, st) {
+  if ($('#shotChecklist')) $('#shotChecklist').classList.remove('hidden');
+  const qrVal = await decodeQRFromCanvas(canvas);
+  if (qrVal) {
+    const isUpi = /^upi:\/\/pay/i.test(qrVal);
+    $('#qrFound').replaceChildren(
+      h('p', {}, isUpi ? 'UPI PAYMENT QR FOUND (you are about to PAY, not receive): ' : 'QR code found: ', h('code', {}, qrVal)),
+      h('button', { class: 'primary block', onclick: () => runCheck('link', { url: qrVal }) }, 'Check this QR payload')
+    );
+    $('#qrFound').classList.remove('hidden');
+    if (isUpi || /^(https?:\/\/|www\.)/i.test(qrVal)) {
+      runCheck('link', { url: qrVal });
+    }
+  }
+
+  st.textContent = 'Loading local offline OCR engine…';
+  await loadLocalScript('vendor/tesseract/tesseract.min.js', 'Tesseract');
+  const langs = { en: 'eng', hi: 'eng+hin', kn: 'eng+kan' }[lang] || 'eng';
+  const useThresh = !!($('#shotThreshold') && $('#shotThreshold').checked);
+  const ocrCanvas = preprocessForOCR(canvas, useThresh);
+
+  const worker = await Tesseract.createWorker(langs, 1, {
+    workerPath: 'vendor/tesseract/worker.min.js',
+    corePath: 'vendor/tesseract/tesseract-core.wasm.js',
+    langPath: 'vendor/tessdata',
+    workerBlobURL: false,
+    logger: m => {
+      if (m.status) st.textContent = m.status + ' ' + Math.round((m.progress || 0) * 100) + '%';
+    },
+  });
+  let data;
+  try {
+    ({ data } = await worker.recognize(ocrCanvas));
+  } finally {
+    await worker.terminate();
+  }
+
+  const extracted = (data && data.text ? data.text : '').trim().slice(0, 5000);
+  const conf = data && typeof data.confidence === 'number' ? Math.round(data.confidence) : 0;
+  $('#shotText').value = extracted;
+  $('#shotText').classList.remove('hidden');
+  $('#shotGo').classList.remove('hidden');
+
+  if (extracted.replace(/\s+/g, '').length < 8) {
+    st.textContent = `Could not read text from this image (OCR confidence: ${conf}%). Paste or type the text manually below and click Check this text.`;
+    if (!qrVal) renderError($('#result'), new Error('Could not read text from this image. Paste the text manually to check it.'));
+    return;
+  }
+
+  st.textContent = `Text read (OCR confidence: ${conf}%). Running scam check automatically…`;
+  await runCheck('text', { text: extracted, language_hint: lang });
 }
 $('#shotIn').addEventListener('change', async ev => {
   const f = ev.target.files[0]; if (!f) return;
@@ -296,7 +357,11 @@ $('#shotIn').addEventListener('change', async ev => {
     await processShotCanvas(canvas, st);
   } catch (e) { st.textContent = e.message; }
 });
-$('#shotGo').addEventListener('click', () => { const v = $('#shotText').value.trim(); if (v) runCheck('text', { text: v, language_hint: lang }); });
+$('#shotGo').addEventListener('click', () => {
+  const v = $('#shotText').value.trim();
+  if (!v) { renderError($('#result'), new Error('Could not read text from this image. Paste text above to check.')); return; }
+  runCheck('text', { text: v, language_hint: lang });
+});
 
 // ----- Live call -----
 let call = null;
@@ -577,7 +642,18 @@ async function renderFAQ() {
 }
 if ($('#faqSearch')) $('#faqSearch').addEventListener('input', e => renderFAQList(e.target.value));
 
-// ---------- Apex Chatbot ----------
+// ---------- Apex Floating Widget ----------
+function toggleApexWidget(forceOpen) {
+  const w = $('#apexWidget'), fab = $('#apexFab');
+  if (!w || !fab) return;
+  const open = typeof forceOpen === 'boolean' ? forceOpen : w.classList.contains('hidden');
+  w.classList.toggle('hidden', !open);
+  fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && $('#apexIn')) $('#apexIn').focus();
+}
+if ($('#apexFab')) $('#apexFab').addEventListener('click', () => toggleApexWidget());
+if ($('#apexClose')) $('#apexClose').addEventListener('click', () => toggleApexWidget(false));
+
 async function renderApexHistory() {
   const box = $('#apexLog');
   if (!box || !window.ssDB) return;
@@ -832,7 +908,7 @@ function enterGuestMode() {
 }
 if ($('#guestBtn')) $('#guestBtn').addEventListener('click', enterGuestMode);
 if ($('#gateGuest')) $('#gateGuest').addEventListener('click', () => { enterGuestMode(); $('#authGate').close(); });
-if ($('#gateSignIn')) $('#gateSignIn').addEventListener('click', () => { $('#authGate').close(); showTab('account'); });
+if ($('#gateSignIn')) $('#gateSignIn').addEventListener('click', () => { $('#authGate').close(); location.href = 'login.html'; });
 
 // ---------- Theme (4 Industrial Swiss Grid palettes) ----------
 const VALID_THEMES = ['dark-1', 'dark-2', 'light-1', 'light-2'];
@@ -854,7 +930,7 @@ function applyLang() {
   renderHelplines();
 }
 $('#lang').addEventListener('change', e => { lang = e.target.value; localStorage.setItem('ss_lang', lang); applyLang(); });
-showTab(['check', 'learn', 'respond', 'report', 'apex', 'faq', 'settings', 'account'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'check');
+showTab(['check', 'learn', 'respond', 'report', 'faq', 'settings', 'account'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'check');
 renderAccountUI();
 if (!localStorage.getItem('ss_auth_mode') && !localStorage.getItem('ss_token') && $('#authGate')) {
   $('#authGate').showModal();

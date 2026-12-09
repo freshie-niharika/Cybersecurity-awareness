@@ -49,10 +49,9 @@
         <button data-tab="learn"><span class="nav-num">02</span><span data-i18n="learn">Learn</span></button>
         <button data-tab="respond"><span class="nav-num">03</span><span data-i18n="respond">Respond</span></button>
         <button data-tab="report"><span class="nav-num">04</span><span data-i18n="report">Report</span></button>
-        <button data-tab="apex"><span class="nav-num">05</span><span>Apex</span></button>
-        <button data-tab="faq"><span class="nav-num">06</span><span>FAQ</span></button>
-        <button data-tab="settings"><span class="nav-num">07</span><span>Settings</span></button>
-        <button data-tab="account"><span class="nav-num">08</span><span>Account</span></button>
+        <button data-tab="faq"><span class="nav-num">05</span><span>FAQ</span></button>
+        <button data-tab="settings"><span class="nav-num">06</span><span>Settings</span></button>
+        <button data-tab="account"><span class="nav-num">07</span><span>Account</span></button>
       </nav>
       <div class="sidebar-foot">
         <div id="sidebarUser" class="small mono">GUEST / LOCAL</div>
@@ -108,6 +107,7 @@
               <input id="shotIn" type="file" accept="image/png,image/jpeg,image/webp">
             </label>
             <p id="shotStatus" class="small" role="status"></p>
+            <label class="toggle-row small"><input id="shotThreshold" type="checkbox"> <span>High-contrast black/white threshold (helps on faint chat-bubble screenshots)</span></label>
             <div id="qrFound" class="hidden card"></div>
             <div id="shotChecklist" class="hidden card">
               <h3>Payment screenshot checklist (Partial)</h3>
@@ -251,24 +251,6 @@
           </details>
         </section>
 
-        <!-- ===== APEX ===== -->
-        <section id="apex" class="tab hidden">
-          <div class="intro">
-            <h1>Apex Assistant</h1>
-            <p>Offline retrieval assistant grounded ONLY in ScamShield FAQs, scam guides, and Respond playbooks. No invented facts.</p>
-          </div>
-          <div class="card apex-bar">
-            <span id="apexModeBadge" class="chip mono">OFFLINE RETRIEVAL</span>
-            <button id="apexClear" type="button">Clear history</button>
-          </div>
-          <div id="apexLog" class="apex-log card" aria-live="polite"></div>
-          <form id="apexForm" class="apex-form">
-            <label class="hidden" for="apexIn">Ask Apex</label>
-            <input id="apexIn" type="text" maxlength="500" placeholder="Ask about a scam, privacy, QR codes, or say 'I was scammed'…" required>
-            <button type="submit" class="primary">Ask Apex</button>
-          </form>
-        </section>
-
         <!-- ===== FAQ ===== -->
         <section id="faq" class="tab hidden">
           <div class="intro">
@@ -339,7 +321,7 @@
         <section id="account" class="tab hidden">
           <div class="intro">
             <h1>Account</h1>
-            <p>Sign in to sync consented reports, or stay in Guest mode on your device.</p>
+            <p>Sign in to sync consented reports, or stay in Guest mode on your device. <a href="login.html">Open dedicated sign-in page</a>.</p>
           </div>
           <div id="acctStatus" class="card"></div>
           <div id="acctAuthBox" class="card">
@@ -410,7 +392,30 @@
       <div class="row"><button value="yes" class="primary">I agree</button><button value="no">Not now</button></div>
     </form>
   </dialog>
-  <script src="db.js"></script>
+    <!-- Floating Apex Assistant (corner button + drawer) -->
+  <button id="apexFab" type="button" class="apex-fab" aria-label="Open Apex assistant" aria-expanded="false" aria-controls="apexWidget">
+    <span class="mono">APEX</span>
+  </button>
+  <aside id="apexWidget" class="apex-widget hidden" aria-label="Apex Assistant">
+    <div class="apex-head">
+      <div>
+        <b>Apex Assistant</b>
+        <span id="apexModeBadge" class="small mono">OFFLINE RETRIEVAL</span>
+      </div>
+      <div class="apex-head-actions">
+        <button id="apexClear" type="button" class="small-btn">Clear</button>
+        <button id="apexClose" type="button" class="small-btn" aria-label="Close Apex">×</button>
+      </div>
+    </div>
+    <div id="apexLog" class="apex-log" aria-live="polite"></div>
+    <form id="apexForm" class="apex-form">
+      <label class="hidden" for="apexIn">Ask Apex</label>
+      <input id="apexIn" type="text" maxlength="500" placeholder="Ask about a scam, QR, or say 'I was scammed'…" required>
+      <button type="submit" class="primary">Ask</button>
+    </form>
+  </aside>
+
+<script src="db.js"></script>
 <script src="analyzers.js"></script>
 <script src="apex.js"></script>
 <script src="app.js"></script>
