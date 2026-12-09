@@ -19,52 +19,63 @@
       </div>
     </div>
     <div class="top-right">
-      <a href="index.html" class="net-badge" style="text-decoration:none;color:inherit">BACK TO APP</a>
+      <select id="loginLang" aria-label="Interface language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <a href="index.html" class="net-badge" style="text-decoration:none;color:inherit" data-i18n="back_to_app">BACK TO APP</a>
     </div>
   </header>
 
   <main style="max-width:480px">
     <div class="intro">
-      <h1>Sign in or Create Account</h1>
-      <p>Sign in once when online; your session works offline afterward. Or continue as Guest with zero server data.</p>
+      <h1 data-i18n="login_title">Sign in or Create Account</h1>
+      <p data-i18n="login_sub">Sign in once when online; your session works offline afterward. Or continue as Guest with zero server data.</p>
     </div>
 
     <div class="card">
       <div class="seg" role="tablist" aria-label="Sign-in method">
-        <button role="tab" data-authmode="email" class="on" aria-selected="true">Email + Password</button>
-        <button role="tab" data-authmode="phone" aria-selected="false">Phone + OTP</button>
+        <button role="tab" data-authmode="email" class="on" aria-selected="true" data-i18n="auth_email_tab">Email + Password</button>
+        <button role="tab" data-authmode="phone" aria-selected="false" data-i18n="auth_phone_tab">Phone + OTP</button>
       </div>
 
       <div id="auth-email">
         <form id="emailAuthForm">
-          <label>Email<input id="authEmail" type="email" maxlength="254" autocomplete="email" required placeholder="you@example.com"></label>
-          <label>Password<input id="authPass" type="password" minlength="8" maxlength="128" autocomplete="current-password" required placeholder="At least 8 chars, letter + number/symbol"></label>
+          <label><span data-i18n="auth_email_lbl">Email</span><input id="authEmail" type="email" maxlength="254" autocomplete="email" required placeholder="you@example.com"></label>
+          <label><span data-i18n="auth_pass_lbl">Password</span><input id="authPass" type="password" minlength="8" maxlength="128" autocomplete="current-password" required placeholder="At least 8 chars, letter + number/symbol"></label>
           <div class="row">
-            <button type="submit" data-action="login" class="primary">Sign in</button>
-            <button type="submit" data-action="register">Create account</button>
+            <button type="submit" data-action="login" class="primary" data-i18n="auth_signin_btn">Sign in</button>
+            <button type="submit" data-action="register" data-i18n="auth_register_btn">Create account</button>
           </div>
         </form>
+        <div class="verify" style="margin-top:14px">
+          <b data-i18n="demo_title">DEMO ACCOUNT (FOR TESTING)</b>
+          <span class="small" data-i18n="demo_desc">Uses real Argon2id + session authentication (never bypassed). Email: demo@scamshield.local</span>
+          <button id="demoFillBtn" type="button" class="small-btn" style="margin-top:8px" data-i18n="demo_fill_btn">Fill Demo Credentials</button>
+        </div>
       </div>
 
       <div id="auth-phone" class="hidden">
         <form id="otpReqForm">
-          <label>Indian Mobile Number<input id="authPhone" type="tel" maxlength="20" autocomplete="tel" required placeholder="+91 98765 43210"></label>
-          <button type="submit" class="primary block">Request 6-digit OTP</button>
-          <p class="small">Requires internet. In dev mode, OTP prints to the server console (TODO-VERIFY real SMS provider).</p>
+          <label><span data-i18n="auth_phone_lbl">Indian Mobile Number</span><input id="authPhone" type="tel" maxlength="20" autocomplete="tel" required placeholder="+91 98765 43210"></label>
+          <button type="submit" class="primary block" data-i18n="auth_otp_req_btn">Request 6-digit OTP</button>
+          <p class="small" data-i18n="auth_otp_dev_note">Requires internet. In dev mode, OTP prints to the server console (TODO-VERIFY real SMS provider).</p>
         </form>
         <form id="otpVerifyForm" class="hidden">
-          <label>6-digit OTP<input id="authOtp" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" required placeholder="123456"></label>
-          <button type="submit" class="primary block">Verify OTP &amp; Sign in</button>
-          <p class="small">Expires in 5 minutes. Max 3 attempts.</p>
+          <label><span data-i18n="auth_otp_lbl">6-digit OTP</span><input id="authOtp" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" required placeholder="123456"></label>
+          <button type="submit" class="primary block" data-i18n="auth_otp_ver_btn">Verify OTP &amp; Sign in</button>
+          <p class="small" data-i18n="auth_otp_exp_note">Expires in 5 minutes. Max 3 attempts.</p>
         </form>
       </div>
 
       <p id="authMsg" class="small" role="status"></p>
       <hr class="rule">
-      <button id="guestBtn" type="button" class="block">Continue as Guest (device only, no server account)</button>
+      <button id="guestBtn" type="button" class="block" data-i18n="auth_guest_btn">Continue as Guest (device only, no server account)</button>
     </div>
   </main>
 
+  <script src="i18n.js"></script>
   <script src="login.js"></script>
 </body>
 </html>

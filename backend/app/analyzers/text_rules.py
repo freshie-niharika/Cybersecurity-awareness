@@ -91,7 +91,7 @@ def _combo_category(groups: Set[str], norm_text: str) -> str:
         return C_ARREST
     if "PARCEL" in groups and ("AUTHORITY" in groups or "MONEY_ASK" in groups or "URGENCY" in groups or "THREAT" in groups):
         return C_PARCEL
-    if "FAMILY_EMERGENCY" in groups and ("URGENCY" in groups or "MONEY_ASK" in groups or "SECRECY" in groups):
+    if "FAMILY_EMERGENCY" in groups:
         return C_VOICE
     if "MONEY_ASK" in groups and "TASK_JOB" in groups:
         return C_JOB
@@ -99,16 +99,18 @@ def _combo_category(groups: Set[str], norm_text: str) -> str:
         return C_LOAN
     if "INVESTMENT" in groups:
         return C_INVEST
-    if "REMOTE_ACCESS" in groups:
+    if "REMOTE_ACCESS" in groups and re.search(r"\b(anydesk|teamviewer|quick ?support|rustdesk|screen ?shar|\.apk)\b", norm_text):
         return C_REMOTE
     if "PRIZE" in groups:
         return C_LOTTERY
-    if ("THREAT" in groups or "AUTHORITY" in groups) and ("URGENCY" in groups or "LINK" in groups or "CONTACT_ASK" in groups or "CREDENTIAL" in groups):
+    if ("THREAT" in groups or "AUTHORITY" in groups) and ("URGENCY" in groups or "LINK" in groups or "CONTACT_ASK" in groups or "CREDENTIAL" in groups or "REMOTE_ACCESS" in groups):
         if re.search(r"\b(electricity|power|gas|water|broadband|fastag|dth|bijli|bescom|msedcl)\b", norm_text):
             return C_UTIL
-        if re.search(r"\b(kyc|pan|aadhaar|aadhar|account|a/c|khata|sim|card|upi|refund|tax|itr|gst)\b", norm_text):
+        if re.search(r"\b(kyc|pan|aadhaar|aadhar|account|a/c|khata|sim|card|upi|refund|tax|itr|gst)\b|ಕೆವೈಸಿ|ಆಧಾರ್|केवाईसी|आधार", norm_text):
             return C_KYC
         return C_ARREST if "AUTHORITY" in groups else C_KYC
+    if "REMOTE_ACCESS" in groups:
+        return C_REMOTE
     if "CREDENTIAL" in groups:
         return C_OTP
     if "TASK_JOB" in groups:

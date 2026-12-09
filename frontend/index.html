@@ -43,15 +43,15 @@
   <div class="shell">
     <div id="sidebarBackdrop" class="backdrop hidden" aria-hidden="true"></div>
     <aside id="sidebar" class="sidebar" aria-label="Main navigation">
-      <button id="panicBtn" class="panic-btn">I'm being scammed now</button>
+      <button id="panicBtn" class="panic-btn" data-i18n="panic_btn">I'm being scammed now</button>
       <nav aria-label="Main">
         <button data-tab="check"><span class="nav-num">01</span><span data-i18n="check">Check</span></button>
         <button data-tab="learn"><span class="nav-num">02</span><span data-i18n="learn">Learn</span></button>
         <button data-tab="respond"><span class="nav-num">03</span><span data-i18n="respond">Respond</span></button>
         <button data-tab="report"><span class="nav-num">04</span><span data-i18n="report">Report</span></button>
-        <button data-tab="faq"><span class="nav-num">05</span><span>FAQ</span></button>
-        <button data-tab="settings"><span class="nav-num">06</span><span>Settings</span></button>
-        <button data-tab="account"><span class="nav-num">07</span><span>Account</span></button>
+        <button data-tab="faq"><span class="nav-num">05</span><span data-i18n="faq">FAQ</span></button>
+        <button data-tab="settings"><span class="nav-num">06</span><span data-i18n="settings">Settings</span></button>
+        <button data-tab="account"><span class="nav-num">07</span><span data-i18n="account">Account</span></button>
       </nav>
       <div class="sidebar-foot">
         <div id="sidebarUser" class="small mono">GUEST / LOCAL</div>
@@ -63,36 +63,36 @@
         <!-- ===== CHECK ===== -->
         <section id="check" class="tab">
           <div class="intro">
-            <h1>Is this a scam?</h1>
-            <p>Check a link, message, screenshot or call. You get a clear answer and the reason why.</p>
+            <h1 data-i18n="check_title">Is this a scam?</h1>
+            <p data-i18n="check_sub">Check a link, message, screenshot or call. You get a clear answer and the reason why.</p>
           </div>
 
           <div class="seg" role="tablist" aria-label="What to check">
-            <button role="tab" data-mode="link" class="on" aria-selected="true">Link / QR</button>
-            <button role="tab" data-mode="text" aria-selected="false">Message</button>
-            <button role="tab" data-mode="number" aria-selected="false">Number</button>
-            <button role="tab" data-mode="shot" aria-selected="false">Screenshot</button>
-            <button role="tab" data-mode="call" aria-selected="false">Call</button>
-            <button role="tab" data-mode="apk" aria-selected="false">APK</button>
-            <button role="tab" data-mode="case" aria-selected="false">Cross-Check</button>
+            <button role="tab" data-mode="link" class="on" aria-selected="true" data-i18n="mode_link">Link / QR</button>
+            <button role="tab" data-mode="text" aria-selected="false" data-i18n="mode_text">Message</button>
+            <button role="tab" data-mode="number" aria-selected="false" data-i18n="mode_number">Number</button>
+            <button role="tab" data-mode="shot" aria-selected="false" data-i18n="mode_shot">Screenshot</button>
+            <button role="tab" data-mode="call" aria-selected="false" data-i18n="mode_call">Call</button>
+            <button role="tab" data-mode="apk" aria-selected="false" data-i18n="mode_apk">APK</button>
+            <button role="tab" data-mode="case" aria-selected="false" data-i18n="mode_case">Cross-Check</button>
           </div>
 
           <div class="panel" id="p-link">
             <label for="linkIn">Link, or text from a QR code (incl. upi://pay)</label>
             <input id="linkIn" type="text" inputmode="url" maxlength="2048" autocomplete="off" placeholder="https://… or upi://pay?…">
-            <button id="linkGo" class="primary block">Check link / QR</button>
+            <button id="linkGo" class="primary block" data-i18n="btn_check_link">Check link / QR</button>
           </div>
 
           <div class="panel hidden" id="p-text">
             <label for="textIn">SMS, WhatsApp, email, or OTP-request text</label>
             <textarea id="textIn" rows="5" maxlength="5000" placeholder="Paste the message here (never paste real OTPs)"></textarea>
-            <button id="textGo" class="primary block">Check message</button>
+            <button id="textGo" class="primary block" data-i18n="btn_check_text">Check message</button>
           </div>
 
           <div class="panel hidden" id="p-number">
             <label for="numIn">Phone number (Partial check: format + community hash count)</label>
             <input id="numIn" type="tel" maxlength="20" autocomplete="off" placeholder="+91 98765 43210">
-            <button id="numGo" class="primary block">Check number</button>
+            <button id="numGo" class="primary block" data-i18n="btn_check_num">Check number</button>
             <p class="small">Cannot verify caller identity (spoofing is possible). Format rules marked TODO-VERIFY.</p>
           </div>
 
@@ -275,8 +275,8 @@
         <!-- ===== FAQ ===== -->
         <section id="faq" class="tab hidden">
           <div class="intro">
-            <h1>FAQ</h1>
-            <p>Searchable answers on using the app, privacy, scams, and what to do after a scam.</p>
+            <h1 data-i18n="faq_title">FAQ</h1>
+            <p data-i18n="faq_sub">Searchable answers on using the app, privacy, scams, and what to do after a scam.</p>
           </div>
           <input id="faqSearch" type="search" maxlength="100" placeholder="Search FAQs…" aria-label="Search FAQs">
           <div id="faqList"></div>
@@ -285,13 +285,23 @@
         <!-- ===== SETTINGS ===== -->
         <section id="settings" class="tab hidden">
           <div class="intro">
-            <h1>Settings &amp; Privacy</h1>
-            <p>All optional permissions default to OFF. Manage your theme, feature consents, and stored data.</p>
+            <h1 data-i18n="settings_title">Settings</h1>
+            <p data-i18n="settings_sub">Configure interface language, appearance, alerts, privacy consents, and account preferences.</p>
           </div>
 
           <div class="card">
-            <h2>01 / Theme (Industrial Swiss Grid)</h2>
-            <label for="themeSelect">Color palette &amp; mode</label>
+            <h2 data-i18n="set_lang_h">01 / Interface Language</h2>
+            <label for="settingsLang" data-i18n="set_lang_lbl">App display language (independent of analyzed text language)</label>
+            <select id="settingsLang">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="set_theme_h">02 / Appearance (Industrial Swiss Grid)</h2>
+            <label for="themeSelect" data-i18n="set_theme_lbl">Color palette &amp; mode</label>
             <select id="themeSelect">
               <option value="dark-1">Dark 1 — Graphite / Steel Blue / Muted Amber</option>
               <option value="dark-2">Dark 2 — Charcoal / Slate Sage / Beige</option>
@@ -301,7 +311,25 @@
           </div>
 
           <div class="card">
-            <h2>02 / Consent Ledger (All default OFF)</h2>
+            <h2 data-i18n="set_notif_h">03 / Notifications &amp; Alerts</h2>
+            <div class="consent-list">
+              <label class="toggle-row"><input id="notifCallVibrate" type="checkbox"> <span data-i18n="set_notif_call">High-risk sound / vibration alert during live call check</span></label>
+              <label class="toggle-row"><input id="notifOfflineBanner" type="checkbox"> <span data-i18n="set_notif_banner">Show offline / connectivity status banner</span></label>
+            </div>
+            <p id="notifSaveMsg" class="small" role="status"></p>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="set_acct_h">04 / Account Preferences</h2>
+            <p id="settingsAcctSummary" class="small"></p>
+            <div class="row">
+              <a href="login.html" class="primary" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:1" data-i18n="acct_open_login">Open Sign-in / Register Page</a>
+              <button id="settingsAcctBtn" type="button" onclick="showTab('account')" data-i18n="account">Account</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 data-i18n="set_privacy_h">05 / Consent Ledger (All default OFF)</h2>
             <p class="small">Policy version: <span class="mono">0.2-draft</span> (DRAFT: legal review required; TODO-VERIFY DPDP Act wording).</p>
             <div class="consent-list">
               <label class="toggle-row"><input type="checkbox" data-consent="screen_capture"> <span><b>Screen capture (single frame)</b> — Capture 1 frame for local OCR, then stop stream immediately.</span></label>
@@ -313,7 +341,7 @@
           </div>
 
           <div class="card">
-            <h2>03 / Privacy Dashboard</h2>
+            <h2 data-i18n="set_dash_h">06 / Privacy Dashboard</h2>
             <div id="privacySummary" class="small"></div>
             <div class="row">
               <button id="exportDataBtn" type="button" class="primary">Export my data (JSON)</button>
@@ -324,7 +352,7 @@
           </div>
 
           <div class="card">
-            <h2>04 / Terms &amp; Privacy Policy (DRAFT: legal review required)</h2>
+            <h2 data-i18n="set_legal_h">07 / Terms &amp; Privacy Policy (DRAFT: legal review required)</h2>
             <details class="fold">
               <summary>Terms &amp; Conditions (v0.2-draft)</summary>
               <p class="small"><b>DRAFT: legal review required.</b> ScamShield is an educational and cybersecurity awareness tool. Automated verdicts are heuristic estimates and never a guarantee. Always verify through official bank, telecom, or government channels. TODO-VERIFY: review with legal counsel before release.</p>
@@ -341,50 +369,13 @@
         <!-- ===== ACCOUNT ===== -->
         <section id="account" class="tab hidden">
           <div class="intro">
-            <h1>Account</h1>
-            <p>Sign in to sync consented reports, or stay in Guest mode on your device. <a href="login.html">Open dedicated sign-in page</a>.</p>
+            <h1 data-i18n="acct_title">Account</h1>
+            <p data-i18n="acct_sub">Manage your active session or open the sign-in page.</p>
           </div>
           <div id="acctStatus" class="card"></div>
-          <div id="acctAuthBox" class="card">
-            <div class="seg" role="tablist" aria-label="Sign-in method">
-              <button role="tab" data-authmode="email" class="on" aria-selected="true">Email + Password</button>
-              <button role="tab" data-authmode="phone" aria-selected="false">Phone + OTP</button>
-            </div>
-
-            <div id="auth-email">
-              <form id="emailAuthForm">
-                <label>Email<input id="authEmail" type="email" maxlength="254" autocomplete="email" required
-                    placeholder="you@example.com"></label>
-                <label>Password<input id="authPass" type="password" minlength="8" maxlength="128"
-                    autocomplete="current-password" required
-                    placeholder="At least 8 chars, letter + number/symbol"></label>
-                <div class="row">
-                  <button type="submit" data-action="login" class="primary">Sign in</button>
-                  <button type="submit" data-action="register">Create account</button>
-                </div>
-              </form>
-            </div>
-
-            <div id="auth-phone" class="hidden">
-              <form id="otpReqForm">
-                <label>Indian Mobile Number<input id="authPhone" type="tel" maxlength="20" autocomplete="tel" required
-                    placeholder="+91 98765 43210"></label>
-                <button type="submit" class="primary block">Request 6-digit OTP</button>
-                <p class="small">Requires internet. In dev mode, OTP prints to the server console (TODO-VERIFY real SMS
-                  provider).</p>
-              </form>
-              <form id="otpVerifyForm" class="hidden">
-                <label>6-digit OTP<input id="authOtp" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
-                    required placeholder="123456"></label>
-                <button type="submit" class="primary block">Verify OTP &amp; Sign in</button>
-                <p class="small">Expires in 5 minutes. Max 3 attempts.</p>
-              </form>
-            </div>
-
-            <p id="authMsg" class="small" role="status"></p>
-            <hr class="rule">
-            <button id="guestBtn" type="button" class="block">Continue as Guest (device only, no server
-              account)</button>
+          <div id="acctActions" class="card">
+            <p class="small" data-i18n="acct_note">Guest mode stores everything on this device only. Sign in on the dedicated login page to sync consented reports.</p>
+            <a id="openLoginBtn" href="login.html" class="primary block" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" data-i18n="acct_open_login">Open Sign-in / Register Page</a>
           </div>
         </section>
       </main>
@@ -395,22 +386,22 @@
   </div>
 
   <dialog id="authGate">
-    <h2>Choose how to use ScamShield</h2>
-    <p class="small">Guest mode works 100% offline with zero personal data sent to any server. Sign in only if you want
+    <h2 data-i18n="gate_title">Choose how to use ScamShield</h2>
+    <p class="small" data-i18n="gate_sub">Guest mode works 100% offline with zero personal data sent to any server. Sign in only if you want
       synced reports.</p>
     <div class="row">
-      <button id="gateGuest" type="button" class="primary">Continue as Guest</button>
-      <button id="gateSignIn" type="button">Sign in / Register</button>
+      <button id="gateGuest" type="button" class="primary" data-i18n="gate_guest">Continue as Guest</button>
+      <button id="gateSignIn" type="button" data-i18n="gate_signin">Sign in / Register</button>
     </div>
   </dialog>
 
   <dialog id="consent">
     <form method="dialog">
-      <h2>Your consent</h2>
+      <h2 data-i18n="consent_title">Your consent</h2>
       <p id="consentText"></p>
       <p class="small">Read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>. You can
         withdraw anytime by deleting your data.</p>
-      <div class="row"><button value="yes" class="primary">I agree</button><button value="no">Not now</button></div>
+      <div class="row"><button value="yes" class="primary" data-i18n="consent_agree">I agree</button><button value="no" data-i18n="consent_no">Not now</button></div>
     </form>
   </dialog>
     <!-- Floating Apex Assistant (corner button + drawer) -->
@@ -420,23 +411,24 @@
   <aside id="apexWidget" class="apex-widget hidden" aria-label="Apex Assistant">
     <div class="apex-head">
       <div>
-        <b>Apex Assistant</b>
+        <b data-i18n="apex_title">Apex Assistant</b>
         <span id="apexModeBadge" class="small mono">OFFLINE RETRIEVAL</span>
       </div>
       <div class="apex-head-actions">
-        <button id="apexClear" type="button" class="small-btn">Clear</button>
+        <button id="apexClear" type="button" class="small-btn" data-i18n="apex_clear_btn">Clear</button>
         <button id="apexClose" type="button" class="small-btn" aria-label="Close Apex">×</button>
       </div>
     </div>
     <div id="apexLog" class="apex-log" aria-live="polite"></div>
     <form id="apexForm" class="apex-form">
       <label class="hidden" for="apexIn">Ask Apex</label>
-      <input id="apexIn" type="text" maxlength="500" placeholder="Ask about a scam, QR, or say 'I was scammed'…" required>
-      <button type="submit" class="primary">Ask</button>
+      <input id="apexIn" type="text" maxlength="500" data-i18n-placeholder="apex_placeholder" placeholder="Ask about a scam, QR, or say 'I was scammed'…" required>
+      <button type="submit" class="primary" data-i18n="apex_ask_btn">Ask</button>
     </form>
   </aside>
 
 <script src="db.js"></script>
+<script src="i18n.js"></script>
 <script src="analyzers.js"></script>
 <script src="apex.js"></script>
 <script src="app.js"></script>

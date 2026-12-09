@@ -13,10 +13,10 @@
     "AUTHORITY": {
       "weight": 2,
       "tactic": "Authority impersonation",
-      "label": "Claims to be police, CBI, customs, bank, or courier authority",
+      "label": "Claims to be police, CBI, customs, bank, tech support, or courier authority",
       "patterns": [
         "\\b(police|cbi|ncb|ed|enforcement directorate|customs|trai|rbi|income tax|it dept|cyber ?crime|cyber ?cell|supreme court|high court|magistrate)\\b",
-        "\\b(bank officer|kyc department|customer care|fedex|dhl|blue ?dart|india post|bescom|msedcl|tata power)\\b",
+        "\\b(bank officer|kyc department|customer care|microsoft support|apple support|tech support|fedex|dhl|blue ?dart|india post|bescom|msedcl|tata power)\\b",
         "\\b(adhikari|thana|kendra sarkar)\\b"
       ]
     },
@@ -26,9 +26,9 @@
       "label": "Threatens arrest, account/SIM/utility block, legal action, or leak",
       "patterns": [
         "\\bdigital[\\s-]*arrest\\b|डिजिटल\\s*अरेस्ट|ಡಿಜಿಟಲ್\\s*ಅರೆಸ್ಟ್",
-        "\\b(arrest(ed)?|warrant|fir|money[\\s-]*laundering|contraband|illegal|drugs|seized|legal action|court case)\\b|गिरफ्तार|ಬಂಧ",
-        "\\b(account|a/c|khata|sim|card|upi|wallet|kyc|pan|aadhaar|aadhar|electricity|power|gas|fastag)\\b[^.\\n]{0,45}\\b(block(ed)?|suspend(ed)?|deactivat\\w*|freez\\w*|frozen|disconnect\\w*|cut|band|expire[sd]?|pending)\\b",
-        "\\b(band ho jayega|khata band|sim band|bijli kat)\\b|खाता[^.\\n]{0,20}(बंद|ब्लॉक)|ಬ್ಲಾಕ್",
+        "\\b(arrest(ed)?|warrant|fir|money[\\s-]*laundering|contraband|illegal|drugs|seized|legal action|court case|virus detected|device hacked|computer has a virus)\\b|गिरफ्तार|ಬಂಧ",
+        "\\b(account|a/c|khata|sim|card|upi|wallet|kyc|pan|aadhaar|aadhar|electricity|power|gas|fastag|bill|line|connection)\\b[^.\\n]{0,50}\\b(block(ed)?|suspend(ed)?|deactivat\\w*|freez\\w*|frozen|disconnect\\w*|cut|band|expire[sd]?|pending|update nahi|kat jayegi|kat di jayegi)\\b",
+        "\\b(band ho jayega|khata band|sim band|bijli kat|line kat)\\b|खाता[^.\\n]{0,20}(बंद|ब्लॉक)|(केवाईसी|आधार|पैन|बिजली)[^.\\n]{0,40}(अपडेट नहीं|अपडेट करें|बंद|कट|लंबित)|(ಕೆವೈಸಿ|ಆಧಾರ್|ಬ್ಯಾಂಕ್|ಪ್ಯಾನ್)[^.\\n]{0,40}(ಅಪ್ಡೇಟ್ ಆಗಿಲ್ಲ|ಬಂದ್|ಬ್ಲಾಕ್|ಪೆಂಡಿಂಗ್)",
         "\\b(nude|private|intimate|morphed)\\b[^.\\n]{0,35}\\b(video|photo|pic|image)s?\\b[^.\\n]{0,45}\\b(leak|viral|share|contacts|send)\\b"
       ]
     },
@@ -38,15 +38,16 @@
       "label": "Pressures you to act immediately or within hours",
       "patterns": [
         "\\b(urgent(ly)?|immediately|right now|today only|tonight|last chance|act now|asap|within \\d+\\s*(hours?|hrs?|minutes?|mins?))\\b",
-        "\\b(turant|jaldi|abhi|aaj hi|24 ghante)\\b|तुरंत|अभी|जल्दी|ತಕ್ಷಣ|ಈಗಲೇ"
+        "\\b(turant|jaldi|abhi|aaj hi|aaj raat|24 ghante)\\b|तुरंत|अभी|जल्दी|ತಕ್ಷಣ|ಈಗಲೇ"
       ]
     },
     "SECRECY": {
       "weight": 3,
       "tactic": "Isolation / secrecy",
-      "label": "Tells you not to tell family or not to disconnect",
+      "label": "Tells you not to tell family, not to disconnect, or forces a video call",
       "patterns": [
         "\\b(don'?t|do not) (tell|inform|disconnect|hang up|leave)\\b|\\bstay on (the )?(video )?call\\b|\\bkeep (this )?(secret|confidential)\\b|\\bisolate yourself\\b",
+        "\\b(join|come on)\\b[^.\\n]{0,25}\\b(skype|zoom|google meet|video call|whatsapp video)\\b|\\b(skype|zoom|video) call for verification\\b",
         "\\b(kisi ko mat batana|kisi ko na batayein|phone mat katna|call mat katna)\\b"
       ]
     },
@@ -91,10 +92,11 @@
     "REMOTE_ACCESS": {
       "weight": 4,
       "tactic": "Control of your device",
-      "label": "Asks you to install AnyDesk/TeamViewer, share screen, or install an .apk",
+      "label": "Asks you to install AnyDesk/TeamViewer, share screen, or click/install an unverified link/APK",
       "patterns": [
         "\\b(anydesk|teamviewer|quick ?support|rustdesk|screen ?shar\\w*|\\.apk)\\b",
-        "\\b(download|install)\\b[^.\\n]{0,35}\\b(apk|app)\\b[^.\\n]{0,25}\\b(link|whatsapp)\\b"
+        "\\b(download|install)\\b[^.\\n]{0,35}\\b(apk|app)\\b[^.\\n]{0,25}\\b(link|whatsapp)\\b",
+        "लिंक पर क्लिक|यहाँ क्लिक|ಲಿಂಕ್ ಒತ್ತಿ|ಕ್ಲಿಕ್ ಮಾಡಿ"
       ]
     },
     "TASK_JOB": {
@@ -108,9 +110,10 @@
     "FAMILY_EMERGENCY": {
       "weight": 3,
       "tactic": "Trust (fake relative)",
-      "label": "Urgent emergency money request from a 'new number' posing as family",
+      "label": "Urgent emergency or 'new number' setup posing as family",
       "patterns": [
-        "\\b(this is my new number|mera new number|i am in (trouble|hospital|custody|accident)|bhaiya|papa|mummy|mama|beta)\\b[^.\\n]{0,60}\\b(urgent|help|money|paisa|paise|transfer|bhejo)\\b"
+        "\\b(this is my new number|mera new number|my phone broke[^.\\n]{0,40}new number)\\b",
+        "\\b(i am in (trouble|hospital|custody|accident)|bhaiya|papa|mummy|mama|beta|mom|dad)\\b[^.\\n]{0,60}\\b(urgent|help|money|paisa|paise|transfer|bhejo|new number|whatsapp)\\b"
       ]
     },
     "INVESTMENT": {

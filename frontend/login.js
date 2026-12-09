@@ -8,6 +8,22 @@
 
   let otpPhone = '';
 
+  async function initLang() {
+    if (window.SSI18n) {
+      await SSI18n.init();
+      const sel = $('#loginLang');
+      if (sel) {
+        sel.value = SSI18n.getLang();
+        sel.addEventListener('change', () => {
+          SSI18n.setLang(sel.value);
+          SSI18n.applyDOM(document);
+        });
+      }
+      SSI18n.applyDOM(document);
+    }
+  }
+  initLang();
+
   $$('.seg button[data-authmode]').forEach(b => {
     b.addEventListener('click', () => {
       $$('.seg button[data-authmode]').forEach(x => {
@@ -21,6 +37,14 @@
     });
   });
 
+  if ($('#demoFillBtn')) {
+    $('#demoFillBtn').addEventListener('click', () => {
+      $('#authEmail').value = 'demo@scamshield.local';
+      $('#authPass').value = 'DemoUser123!';
+      $('#authMsg').textContent = window.SSI18n ? SSI18n.t('demo_filled') : 'Demo credentials filled. Click Sign in.';
+    });
+  }
+
   async function postJson(path, body) {
     const r = await fetch(path, {
       method: 'POST',
@@ -29,7 +53,7 @@
     });
     let data = {};
     try { data = await r.json(); } catch { /* ignore */ }
-    if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Request failed');
+    if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : (window.SSI18n ? SSI18n.t('err_generic') : 'Request failed'));
     return data;
   }
 
@@ -39,7 +63,7 @@
     const email = $('#authEmail').value.trim();
     const password = $('#authPass').value;
     const msg = $('#authMsg');
-    msg.textContent = 'Signing in…';
+    msg.textContent = window.SSI18n ? SSI18n.t('signing_in') : 'Signing in…';
     try {
       const r = await postJson('/auth/' + action, { email, password });
       localStorage.setItem('ss_token', r.token);
@@ -53,7 +77,7 @@
     ev.preventDefault();
     const phone = $('#authPhone').value.trim();
     const msg = $('#authMsg');
-    msg.textContent = 'Requesting OTP…';
+    msg.textContent = window.SSI18n ? SSI18n.t('requesting_otp') : 'Requesting OTP…';
     try {
       const r = await postJson('/auth/otp/request', { phone });
       otpPhone = phone;
@@ -66,7 +90,7 @@
     ev.preventDefault();
     const otp = $('#authOtp').value.trim();
     const msg = $('#authMsg');
-    msg.textContent = 'Verifying…';
+    msg.textContent = window.SSI18n ? SSI18n.t('verifying_otp') : 'Verifying…';
     try {
       const r = await postJson('/auth/otp/verify', { phone: otpPhone || $('#authPhone').value.trim(), otp });
       localStorage.setItem('ss_token', r.token);

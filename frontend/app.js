@@ -12,36 +12,23 @@ function h(tag, props = {}, ...kids) {
 }
 async function loadJSON(path) { const r = await fetch(path); if (!r.ok) throw new Error('Could not load ' + path); return r.json(); }
 
-// ---------- i18n (TODO-VERIFY: native Hindi/Kannada speaker review) ----------
-const I18N = {
-  en: { check: 'Check', learn: 'Learn', respond: 'Respond', report: 'Report',
-    riskT_Low: 'Low risk', riskT_Medium: 'Medium risk', riskT_High: 'High risk',
-    riskS_Low: 'No red flags found. This is not a guarantee.', riskS_Medium: 'Be careful and verify first.', riskS_High: 'This is likely a scam.',
-    listening: 'Listening…', cat: 'Type', tactic: 'Tactic', why: 'Why we think so', verify: 'Verify safely', help: 'Get help now', more: 'more reason(s)',
-    about: 'About this result', offline: "Can't reach the server. Learn and Respond still work offline." },
-  hi: { check: 'जाँचें', learn: 'सीखें', respond: 'मदद', report: 'रिपोर्ट',
-    riskT_Low: 'कम जोखिम', riskT_Medium: 'मध्यम जोखिम', riskT_High: 'उच्च जोखिम',
-    riskS_Low: 'कोई चेतावनी संकेत नहीं मिले (यह गारंटी नहीं है)', riskS_Medium: 'सावधान रहें और पहले जाँच लें', riskS_High: 'संभवतः ठगी',
-    listening: 'सुन रहे हैं…', why: 'हमें ऐसा क्यों लगता है', verify: 'सुरक्षित तरीके से जाँचें', help: 'अभी मदद लें' },
-  kn: { check: 'ಪರಿಶೀಲಿಸಿ', learn: 'ಕಲಿಯಿರಿ', respond: 'ಸಹಾಯ', report: 'ವರದಿ',
-    riskT_Low: 'ಕಡಿಮೆ ಅಪಾಯ', riskT_Medium: 'ಮಧ್ಯಮ ಅಪಾಯ', riskT_High: 'ಹೆಚ್ಚಿನ ಅಪಾಯ',
-    riskS_Low: 'ಎಚ್ಚರಿಕೆ ಸೂಚನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಇದು ಖಾತರಿಯಲ್ಲ)', riskS_Medium: 'ಜಾಗರೂಕರಾಗಿರಿ, ಮೊದಲು ಪರಿಶೀಲಿಸಿ', riskS_High: 'ಬಹುಶಃ ವಂಚನೆ',
-    listening: 'ಆಲಿಸಲಾಗುತ್ತಿದೆ…', why: 'ಏಕೆ ಹೀಗೆ ಅನಿಸುತ್ತದೆ', verify: 'ಸುರಕ್ಷಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ', help: 'ಈಗಲೇ ಸಹಾಯ ಪಡೆಯಿರಿ' },
-};
+// ---------- centralized i18n (interface language separate from analyzed content language) ----------
 const CONSENT = {
   analysis: 'To check this, the text/link you give is sent to our server and analysed. It is not stored. If the operator enabled them, the link may be checked with Google Safe Browsing and the text with an AI service.',
   live_call: 'Live call check uses your microphone ONLY while you see the red "Listening" light. Audio is processed in short pieces and discarded; only a temporary text transcript is kept during the call. Your browser\'s speech service may process audio if used. Only use it for calls you are part of.',
   reporting: 'To report, we create an anonymous account (random id, no name or phone) and store only an irreversible hash of the number/link you report.',
 };
 const NOTICE_VERSION = '0.1-draft';
-let lang = localStorage.getItem('ss_lang') || 'en';
-const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+let lang = localStorage.getItem('ss_ui_lang') || localStorage.getItem('ss_lang') || 'en';
+const t = k => (window.SSI18n ? window.SSI18n.t(k) : k);
 
-// ---------- network ----------
+// ---------- network & notification preferences ----------
 function setOffline(off) {
-  const b = $('#offline'); b.textContent = off ? t('offline') : ''; b.classList.toggle('hidden', !off);
+  const showBanner = localStorage.getItem('ss_notif_banner') !== 'false';
+  const b = $('#offline');
+  if (b) { b.textContent = off && showBanner ? t('offline') : ''; b.classList.toggle('hidden', !(off && showBanner)); }
   const nb = $('#netBadge');
-  if (nb) { nb.textContent = off ? 'OFFLINE' : 'ONLINE'; nb.classList.toggle('off', off); }
+  if (nb) { nb.textContent = off ? t('offline_badge') : t('online_badge'); nb.classList.toggle('off', off); }
 }
 setOffline(!navigator.onLine);
 window.addEventListener('offline', () => setOffline(true));
@@ -128,7 +115,8 @@ bindSeg('.seg button[data-mode]', 'mode', 'p-', () => $('#result').replaceChildr
 bindSeg('.seg button[data-sub]', 'sub', 'l-');
 
 // ---------- result card ----------
-function renderResult(box, r) {
+function renderResult(box, rawR) {
+  const r = window.SSI18n ? window.SSI18n.translateResult(rawR) : rawR;
   const cls = { Low: 'low', Medium: 'med', High: 'high' }[r.risk] || 'med';
   const reasons = r.reasons || [];
   const body = [
@@ -144,8 +132,8 @@ function renderResult(box, r) {
   body.push(h('div', { class: 'verify' }, h('b', {}, t('verify')), r.verify_step));
   if (/arrest|impersonat|voice|kyc|brand|parcel/i.test(r.category || '') && r.risk !== 'Low') {
     body.push(h('div', { class: 'verify' },
-      h('b', {}, 'Identity & Impersonation Verification'),
-      '1. Never trust caller ID or display names—spoofing is common. 2. Hang up and call the official number printed on your card/bill or official .gov.in/.co.in site. 3. For family emergencies, use a pre-agreed safe word.'));
+      h('b', {}, t('id_verify_title')),
+      t('id_verify_body')));
   }
   const fine = [r.confidence_note, r.model_notes ? 'AI context note: ' + r.model_notes : null].filter(Boolean);
   if (fine.length) body.push(h('details', { class: 'fine' }, h('summary', {}, t('about')), fine.map(x => h('p', {}, x))));
@@ -154,14 +142,14 @@ function renderResult(box, r) {
     const mod = ($('.seg button[data-mode].on')?.dataset.mode) || 'text';
     try {
       await post('/analyze/feedback', { modality: mod, risk: r.risk, category: r.category || 'Unknown', helpful });
-      fbMsg.textContent = helpful ? 'Feedback recorded. Thank you.' : 'Flagged for review. Thank you.';
+      fbMsg.textContent = helpful ? t('fb_thanks') : t('fb_flagged');
     } catch {
-      fbMsg.textContent = 'Feedback saved locally (offline).';
+      fbMsg.textContent = t('fb_offline');
     }
   };
   body.push(h('div', { class: 'row' },
-    h('button', { type: 'button', onclick: () => sendFb(true) }, 'Helpful'),
-    h('button', { type: 'button', onclick: () => sendFb(false) }, 'Report false alarm / miss'),
+    h('button', { type: 'button', onclick: () => sendFb(true) }, t('fb_helpful')),
+    h('button', { type: 'button', onclick: () => sendFb(false) }, t('fb_flag')),
     fbMsg));
   if (r.risk !== 'Low') body.push(h('button', { class: 'danger block', onclick: () => showTab('respond') }, t('help')));
   box.replaceChildren(h('div', { class: 'result ' + cls },
@@ -222,18 +210,18 @@ async function runCheck(kind, payload, box = $('#result')) {
 }
 $('#linkGo').addEventListener('click', () => {
   const v = $('#linkIn').value.trim();
-  if (!v) { renderError($('#result'), new Error('Enter a link or QR payload to check.')); return; }
+  if (!v) { renderError($('#result'), new Error(t('err_empty_link'))); return; }
   runCheck('link', { url: v });
 });
 $('#textGo').addEventListener('click', () => {
   const v = $('#textIn').value.trim();
-  if (!v) { renderError($('#result'), new Error('Paste a message to check.')); return; }
+  if (!v) { renderError($('#result'), new Error(t('err_empty_text'))); return; }
   runCheck('text', { text: v, language_hint: lang });
 });
 if ($('#numGo')) {
   $('#numGo').addEventListener('click', async () => {
     const v = $('#numIn').value.trim();
-    if (!v) { renderError($('#result'), new Error('Enter a phone number to check.')); return; }
+    if (!v) { renderError($('#result'), new Error(t('err_empty_num'))); return; }
     if (!window.SSAnalyzers) return;
     const box = $('#result');
     let count = null;
@@ -887,22 +875,21 @@ $('#delData').addEventListener('click', async () => {
   } catch (e) { $('#delMsg').textContent = errText(e); }
 });
 
-// ---------- Account, Auth & Guest ----------
-let otpPhone = '';
+// ---------- Account & Session UI (auth handled on separate login.html) ----------
 function renderAccountUI() {
   const mode = localStorage.getItem('ss_auth_mode') || '';
   const label = localStorage.getItem('ss_auth_label') || '';
   const hasToken = !!localStorage.getItem('ss_token');
   const sbUser = $('#sidebarUser');
   const box = $('#acctStatus');
-  const authBox = $('#acctAuthBox');
-  if (!box || !authBox) return;
+  const actions = $('#acctActions');
+  if (!box) return;
 
   if (hasToken && (mode === 'email' || mode === 'phone')) {
     if (sbUser) sbUser.textContent = (mode === 'email' ? 'EMAIL: ' : 'PHONE: ') + label;
     box.replaceChildren(
-      h('p', {}, h('b', {}, 'Signed in (' + mode + ')'), ' — ', label),
-      h('p', { class: 'small' }, 'Your session works offline once signed in. Consented reports can sync when online.'),
+      h('p', {}, h('b', {}, t('acct_signed_in') + ' (' + mode + ')'), ' — ', label),
+      h('p', { class: 'small' }, t('acct_session_note')),
       h('button', {
         class: 'danger block',
         onclick: async () => {
@@ -912,82 +899,24 @@ function renderAccountUI() {
           localStorage.removeItem('ss_auth_label');
           renderAccountUI();
         }
-      }, 'Sign out')
+      }, t('acct_sign_out'))
     );
-    authBox.classList.add('hidden');
+    if (actions) actions.classList.add('hidden');
   } else {
-    if (sbUser) sbUser.textContent = 'GUEST / LOCAL';
+    if (sbUser) sbUser.textContent = t('guest_badge');
     box.replaceChildren(
-      h('p', {}, h('b', {}, 'Guest mode (device only)')),
-      h('p', { class: 'small' }, 'No server account and no personal data stored remotely. You can upgrade to an account anytime below.')
+      h('p', {}, h('b', {}, t('acct_guest_title'))),
+      h('p', { class: 'small' }, t('acct_guest_sub'))
     );
-    authBox.classList.remove('hidden');
+    if (actions) actions.classList.remove('hidden');
   }
-}
-
-bindSeg('.seg button[data-authmode]', 'authmode', 'auth-', () => { if ($('#authMsg')) $('#authMsg').textContent = ''; });
-
-if ($('#emailAuthForm')) {
-  $('#emailAuthForm').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const action = (ev.submitter && ev.submitter.dataset.action) || 'login';
-    const email = $('#authEmail').value.trim();
-    const password = $('#authPass').value;
-    const msg = $('#authMsg');
-    msg.textContent = '…';
-    try {
-      const r = await post('/auth/' + action, { email, password });
-      localStorage.setItem('ss_token', r.token);
-      localStorage.setItem('ss_auth_mode', 'email');
-      localStorage.setItem('ss_auth_label', r.email || email);
-      msg.textContent = '';
-      ev.target.reset();
-      renderAccountUI();
-    } catch (e) { msg.textContent = errText(e); }
-  });
-}
-
-if ($('#otpReqForm')) {
-  $('#otpReqForm').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const phone = $('#authPhone').value.trim();
-    const msg = $('#authMsg');
-    msg.textContent = '…';
-    try {
-      const r = await post('/auth/otp/request', { phone });
-      otpPhone = phone;
-      $('#otpVerifyForm').classList.remove('hidden');
-      msg.textContent = r.message || 'OTP sent.';
-    } catch (e) { msg.textContent = errText(e); }
-  });
-}
-
-if ($('#otpVerifyForm')) {
-  $('#otpVerifyForm').addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const otp = $('#authOtp').value.trim();
-    const msg = $('#authMsg');
-    msg.textContent = '…';
-    try {
-      const r = await post('/auth/otp/verify', { phone: otpPhone || $('#authPhone').value.trim(), otp });
-      localStorage.setItem('ss_token', r.token);
-      localStorage.setItem('ss_auth_mode', 'phone');
-      localStorage.setItem('ss_auth_label', r.phone_masked || 'Verified phone');
-      msg.textContent = '';
-      ev.target.reset();
-      $('#otpVerifyForm').classList.add('hidden');
-      renderAccountUI();
-    } catch (e) { msg.textContent = errText(e); }
-  });
 }
 
 function enterGuestMode() {
   localStorage.setItem('ss_auth_mode', 'guest');
   localStorage.removeItem('ss_auth_label');
-  if ($('#authMsg')) $('#authMsg').textContent = 'Continuing as Guest (all data stays on this device).';
   renderAccountUI();
 }
-if ($('#guestBtn')) $('#guestBtn').addEventListener('click', enterGuestMode);
 if ($('#gateGuest')) $('#gateGuest').addEventListener('click', () => { enterGuestMode(); $('#authGate').close(); });
 if ($('#gateSignIn')) $('#gateSignIn').addEventListener('click', () => { $('#authGate').close(); location.href = 'login.html'; });
 
@@ -1004,21 +933,55 @@ if ($('#themeSelect')) $('#themeSelect').addEventListener('change', e => applyTh
 applyTheme(localStorage.getItem('ss_theme') || 'dark-1');
 
 // ---------- init ----------
-function applyLang() {
-  document.documentElement.lang = lang; $('#lang').value = lang;
-  $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+function initSettingsControls() {
+  const vib = $('#notifCallVibrate'), ban = $('#notifOfflineBanner'), msg = $('#notifSaveMsg');
+  if (vib) {
+    vib.checked = localStorage.getItem('ss_notif_vibrate') !== 'false';
+    vib.addEventListener('change', () => {
+      localStorage.setItem('ss_notif_vibrate', vib.checked ? 'true' : 'false');
+      if (msg) msg.textContent = 'Notification preference saved.';
+    });
+  }
+  if (ban) {
+    ban.checked = localStorage.getItem('ss_notif_banner') !== 'false';
+    ban.addEventListener('change', () => {
+      localStorage.setItem('ss_notif_banner', ban.checked ? 'true' : 'false');
+      setOffline(!navigator.onLine);
+      if (msg) msg.textContent = 'Banner preference saved.';
+    });
+  }
+  const acctSum = $('#settingsAcctSummary');
+  if (acctSum) {
+    const m = localStorage.getItem('ss_auth_mode') || 'guest';
+    const lbl = localStorage.getItem('ss_auth_label') || '';
+    acctSum.textContent = lbl ? `${t('acct_signed_in')} (${m}): ${lbl}` : t('acct_guest_title');
+  }
+}
+
+async function applyLang() {
+  if (window.SSI18n) {
+    await SSI18n.init();
+    SSI18n.setLang(lang);
+    SSI18n.applyDOM(document);
+  }
+  document.documentElement.lang = lang;
+  if ($('#lang')) $('#lang').value = lang;
+  if ($('#settingsLang')) $('#settingsLang').value = lang;
+  setOffline(!navigator.onLine);
+  renderAccountUI();
+  initSettingsControls();
+  renderApexHistory().catch(() => {});
   renderLearn().catch(() => { $('#cards').replaceChildren(h('p', { class: 'small' }, 'Could not load the lessons. Check your connection and reload.')); });
   renderHelplines();
 }
-$('#lang').addEventListener('change', e => { lang = e.target.value; localStorage.setItem('ss_lang', lang); applyLang(); });
+$('#lang').addEventListener('change', e => { lang = e.target.value; applyLang(); });
+if ($('#settingsLang')) $('#settingsLang').addEventListener('change', e => { lang = e.target.value; applyLang(); });
 showTab(['check', 'learn', 'respond', 'report', 'faq', 'settings', 'account'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'check');
-renderAccountUI();
 if (!localStorage.getItem('ss_auth_mode') && !localStorage.getItem('ss_token') && $('#authGate')) {
   $('#authGate').showModal();
 }
 renderScenarios().catch(() => {}); applyLang();
 renderFAQ().catch(() => {});
-renderApexHistory().catch(() => {});
 renderCaseTimeline().catch(() => {});
 renderPrivacyDashboard().catch(() => {});
 syncQueuedReports();

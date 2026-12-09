@@ -86,26 +86,27 @@
       .sort((a, b) => b.score - a.score)
       .slice(0, 3);
 
+    const tr = k => (window.SSI18n ? window.SSI18n.t(k) : k);
     if (isPanic) {
       const respDoc = ranked.find(x => x.doc.kind === 'Respond')?.doc || docs.find(d => d.kind === 'Respond');
-      const lines = ['Urgent steps — open the Respond tab right away:'];
+      const lines = [tr('apex_panic')];
       if (respDoc) lines.push(respDoc.title + '\n' + respDoc.body);
       return {
         text: lines.join('\n\n'),
         actions: [
-          { label: 'Open Respond now', tab: 'respond' },
-          { label: 'Check a link/message', tab: 'check' },
+          { label: tr('apex_open_respond'), tab: 'respond' },
+          { label: tr('apex_open_check'), tab: 'check' },
         ],
       };
     }
 
     if (!ranked.length) {
       return {
-        text: "I couldn't find an exact match in ScamShield's bundled knowledge base. I only answer from verified app guides and never guess.\n\nTry checking a suspicious link/message in Check, browsing the 6 categories in Learn, or searching FAQ.",
+        text: tr('apex_no_match'),
         actions: [
-          { label: 'Open Check', tab: 'check' },
-          { label: 'Open Learn', tab: 'learn' },
-          { label: 'Open FAQ', tab: 'faq' },
+          { label: tr('apex_open_check'), tab: 'check' },
+          { label: tr('apex_open_learn'), tab: 'learn' },
+          { label: tr('apex_open_faq'), tab: 'faq' },
         ],
       };
     }
@@ -117,11 +118,13 @@
     for (const x of ranked) {
       if (!seenTabs.has(x.doc.tab)) {
         seenTabs.add(x.doc.tab);
-        actions.push({ label: 'Open ' + x.doc.tab.charAt(0).toUpperCase() + x.doc.tab.slice(1), tab: x.doc.tab });
+        const tabKey = 'apex_open_' + x.doc.tab;
+        const lbl = tr(tabKey);
+        actions.push({ label: lbl !== tabKey ? lbl : x.doc.tab, tab: x.doc.tab });
       }
     }
     if (!seenTabs.has('check') && top.kind === 'Learn') {
-      actions.push({ label: 'Check something now', tab: 'check' });
+      actions.push({ label: tr('apex_open_check'), tab: 'check' });
     }
     return { text, actions };
   }

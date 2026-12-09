@@ -78,6 +78,14 @@ def _conn() -> sqlite3.Connection:
         """)
         con.commit()
         _INIT = True
+        # Seed a real hashed demo account for testing (goes through full Argon2id + session auth, never bypassed)
+        if not con.execute("SELECT 1 FROM app_users WHERE lower(email)='demo@scamshield.local'").fetchone():
+            from .security import hash_password
+            con.execute(
+                "INSERT INTO app_users (id, auth_method, email, password_hash, created_at) VALUES (?, 'email', ?, ?, ?)",
+                (str(uuid.uuid4()), "demo@scamshield.local", hash_password("DemoUser123!"), datetime.now(timezone.utc).isoformat()),
+            )
+            con.commit()
     return con
 
 

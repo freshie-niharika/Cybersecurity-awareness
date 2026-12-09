@@ -2,6 +2,13 @@
 
 All notable changes to ScamShield will be documented in this file.
 
+## [Unreleased] - Critical Correction Pass
+### Fixed
+- **Authentication & Demo Account**: Dedicated [login.html](frontend/login.html) + [login.js](frontend/login.js) with real Argon2id + session auth, Guest preservation, and a clearly labelled Demo Account (`demo@scamshield.local` / `DemoUser123!`) seeded in `local_db.py` (never bypassing auth). Cleaned up `#account` in `index.html` to link to `login.html` when signed out.
+- **Non-Money & Multilingual Scam Detection**: Expanded `backend/config/signals.json` & `frontend/data/signals.json` and `_combo_category` in `text_rules.py` / `analyzers.js` to catch non-money impersonation, digital arrest video-call coercion, tech support + AnyDesk, "new number" family-emergency setup, Hinglish utility disconnection, and Kannada Aadhaar/KYC link scams while keeping genuine alerts `Low`.
+- **Complete Centralized Localization (`en` / `hi` / `kn`)**: Added `frontend/i18n.js` + `frontend/data/translations.json` translating navigation, `login.html`, Check/Learn/Respond/Report/FAQ/Settings/Account, error messages, detection verdict categories/verify steps, and Apex chatbot responses, cleanly separated from analyzed content language.
+- **Functional Settings Page**: Wired Interface Language (`#settingsLang`), Appearance (`#themeSelect`), Notifications/Alerts (`#notifCallVibrate`, `#notifOfflineBanner`), Account Preferences, Consent Ledger, Privacy Dashboard, and Terms/Privacy Policy.
+
 ## [Unreleased] - Master Enhancement Pass
 ### Added & Refined
 - **Cross-Channel Evidence Analysis (`POST /analyze/case` & `SSAnalyzers.analyzeCaseLocal`)**: Correlates message text, link/QR, caller phone number, and call transcript together with compounded risk scoring and `Cross-Check` sub-tab (`#p-case`).

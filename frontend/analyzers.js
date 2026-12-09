@@ -270,17 +270,18 @@
   function comboCategory(groups, norm) {
     if (groups.has('AUTHORITY') && groups.has('THREAT') && (groups.has('SECRECY') || groups.has('MONEY_ASK'))) return 'Digital arrest / authority impersonation';
     if (groups.has('PARCEL') && (groups.has('AUTHORITY') || groups.has('MONEY_ASK') || groups.has('URGENCY') || groups.has('THREAT'))) return 'Parcel / courier scam';
-    if (groups.has('FAMILY_EMERGENCY') && (groups.has('URGENCY') || groups.has('MONEY_ASK') || groups.has('SECRECY'))) return 'Family emergency / voice-clone scam';
+    if (groups.has('FAMILY_EMERGENCY')) return 'Family emergency / voice-clone scam';
     if (groups.has('MONEY_ASK') && groups.has('TASK_JOB')) return 'Fake job / task scam';
     if (groups.has('LOAN_HARASSMENT')) return 'Loan / advance-fee scam';
     if (groups.has('INVESTMENT')) return 'Investment / trading scam';
-    if (groups.has('REMOTE_ACCESS')) return 'Remote-access app scam';
+    if (groups.has('REMOTE_ACCESS') && /\b(anydesk|teamviewer|quick ?support|rustdesk|screen ?shar|\.apk)\b/.test(norm)) return 'Remote-access app scam';
     if (groups.has('PRIZE')) return 'Lottery / prize scam';
-    if ((groups.has('THREAT') || groups.has('AUTHORITY')) && (groups.has('URGENCY') || groups.has('LINK') || groups.has('CONTACT_ASK') || groups.has('CREDENTIAL'))) {
+    if ((groups.has('THREAT') || groups.has('AUTHORITY')) && (groups.has('URGENCY') || groups.has('LINK') || groups.has('CONTACT_ASK') || groups.has('CREDENTIAL') || groups.has('REMOTE_ACCESS'))) {
       if (/\b(electricity|power|gas|water|broadband|fastag|dth|bijli|bescom|msedcl)\b/.test(norm)) return 'Utility bill / disconnection scam';
-      if (/\b(kyc|pan|aadhaar|aadhar|account|a\/c|khata|sim|card|upi|refund|tax|itr|gst)\b/.test(norm)) return 'KYC / UPI refund / account-block fraud';
+      if (/\b(kyc|pan|aadhaar|aadhar|account|a\/c|khata|sim|card|upi|refund|tax|itr|gst)\b|ಕೆವೈಸಿ|ಆಧಾರ್|केवाईसी|आधार/.test(norm)) return 'KYC / UPI refund / account-block fraud';
       return groups.has('AUTHORITY') ? 'Digital arrest / authority impersonation' : 'KYC / UPI refund / account-block fraud';
     }
+    if (groups.has('REMOTE_ACCESS')) return 'Remote-access app scam';
     if (groups.has('CREDENTIAL')) return 'OTP / PIN fraud';
     if (groups.has('TASK_JOB')) return 'Fake job / task scam';
     if (groups.has('PARCEL')) return 'Parcel / courier scam';
