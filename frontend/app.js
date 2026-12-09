@@ -117,7 +117,7 @@ bindSeg('.seg button[data-sub]', 'sub', 'l-');
 // ---------- result card ----------
 function renderResult(box, rawR) {
   const r = window.SSI18n ? window.SSI18n.translateResult(rawR) : rawR;
-  const cls = { Low: 'low', Medium: 'med', High: 'high' }[r.risk] || 'med';
+  const cls = { Low: 'low', Medium: 'med', High: 'high', Critical: 'high' }[r.risk] || 'med';
   const reasons = r.reasons || [];
   const body = [
     h('div', { class: 'chips' },
@@ -900,11 +900,16 @@ function renderAccountUI() {
   const label = localStorage.getItem('ss_auth_label') || '';
   const hasToken = !!localStorage.getItem('ss_token');
   const sbUser = $('#sidebarUser');
+  const topLogin = $('#topLoginBtn');
   const box = $('#acctStatus');
   const actions = $('#acctActions');
   if (!box) return;
 
   if (hasToken && (mode === 'email' || mode === 'phone')) {
+    if (topLogin) {
+      topLogin.textContent = t('account');
+      topLogin.href = 'index.html#account';
+    }
     if (sbUser) sbUser.textContent = (mode === 'email' ? 'EMAIL: ' : 'PHONE: ') + label;
     box.replaceChildren(
       h('p', {}, h('b', {}, t('acct_signed_in') + ' (' + mode + ')'), ' — ', label),
@@ -922,6 +927,10 @@ function renderAccountUI() {
     );
     if (actions) actions.classList.add('hidden');
   } else {
+    if (topLogin) {
+      topLogin.textContent = t('acct_open_login');
+      topLogin.href = 'login.html';
+    }
     if (sbUser) sbUser.textContent = t('guest_badge');
     box.replaceChildren(
       h('p', {}, h('b', {}, t('acct_guest_title'))),

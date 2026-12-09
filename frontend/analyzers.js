@@ -52,17 +52,21 @@
   function scoreToResult(findings, defaultCat, verifyMap, matrixLabel, noteSuffix) {
     const scored = findings.filter(f => f.w > 0);
     const total = scored.reduce((a, f) => a + f.w, 0);
-    const risk = total >= 6 ? 'High' : total >= 3 ? 'Medium' : 'Low';
+    const risk = total >= 12 ? 'Critical' : total >= 5 ? 'High' : total >= 3 ? 'Medium' : 'Low';
     const cats = {};
     scored.forEach(f => { if (f.cat) cats[f.cat] = (cats[f.cat] || 0) + f.w; });
     const category = Object.keys(cats).sort((a, b) => cats[b] - cats[a])[0] || defaultCat;
     const top = [...scored].sort((a, b) => b.w - a.w)[0];
     let score = Math.min(100, total * 10);
-    score = risk === 'Low' ? Math.min(score, 29) : risk === 'Medium' ? Math.max(30, Math.min(score, 59)) : Math.max(60, score);
+    score = risk === 'Low' ? Math.min(score, 29)
+      : risk === 'Medium' ? Math.max(30, Math.min(score, 69))
+      : risk === 'High' ? Math.max(70, Math.min(score, 89))
+      : Math.max(90, score);
     const conf = {
       Low: 'Low means our rules found no known red flags. It is NOT a guarantee: new scams can slip through.',
       Medium: 'Some warning signs found, but genuine messages/links can sometimes look similar. Verify before acting.',
       High: 'Several strong scam signs detected. This is an automated estimate, not proof. Verify via official channels.',
+      Critical: 'Critical coercion pattern detected. Stop communicating, do not pay or share credentials, and preserve evidence.',
     }[risk];
     return {
       risk,
@@ -114,7 +118,11 @@
     }
     const tld = host.split('.').pop();
     if (ODD_TLDS.has(tld) && !isIP) {
-      F.push({ w: 2, reason: `Uses the '.${tld}' ending, which is common on throwaway scam sites.`, cat: 'Suspicious link (possible phishing)', tac: 'Deception' });
+      F.push({ w: 3, reason: `Uses the '.${tld}' ending, which is common on throwaway scam sites.`, cat: 'Suspicious link (possible phishing)', tac: 'Deception' });
+    }
+    const lureWords = host.split(/[-.]+/).filter(w => ['prize', 'winner', 'lucky', 'reward', 'gift', 'cashback', 'claim', 'refund', 'kyc', 'login', 'verify', 'facebook', 'bank'].includes(w));
+    if (lureWords.length) {
+      F.push({ w: 3, reason: `The domain name contains scam-lure words: ${lureWords.join(', ')}.`, cat: 'Suspicious link (possible phishing)', tac: 'Deception' });
     }
     const reg = regDomain(host);
     const dg = deglyph(host);
@@ -343,14 +351,18 @@
     }
 
     const cat = comboCategory(groups, norm);
-    if (groups.size >= 3) {
+    if (groups.size >= 2) {
       F.push({ w: 2, reason: `Multiple scam signals combined (${[...groups].sort().join(', ')}).`, cat, tac: 'Multi-signal coercion' });
     }
     F.forEach(f => { if (f.w > 0 && !f.cat) f.cat = cat; });
 
-    const isGenuineInfo = (txnRx.test(norm) || otpDelRx.test(norm)) && advisory;
+    const isGenuineInfo = (
+      (txnRx.test(norm) || otpDelRx.test(norm) ||
+        /\b(otp|pin|cvv|password|mpin)\b/.test(norm)) &&
+      advisory && !groups.has('CREDENTIAL')
+    );
     const scamCore = [...groups].filter(g => g !== 'URGENCY' && g !== 'CONTACT_ASK');
-    if (isGenuineInfo && !scamCore.length) {
+    if (isGenuineInfo) {
       F = F.map(f => ({ ...f, w: 0, cat: null }));
     }
     if (advisory && !groups.has('CREDENTIAL')) {

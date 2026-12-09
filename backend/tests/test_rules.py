@@ -25,12 +25,12 @@ def test_otp_request_is_flagged():
 
 def test_digital_arrest_high_with_reasons():
     r = txt("This is CBI. You are under digital arrest. Do not disconnect the call.")
-    assert r.risk == Risk.high and "arrest" in r.category.lower() and len(r.reasons) >= 2
+    assert r.risk in (Risk.high, Risk.critical) and "arrest" in r.category.lower() and len(r.reasons) >= 2
 
 
 def test_regional_language_patterns():
-    assert txt("आपको डिजिटल अरेस्ट किया गया है").risk == Risk.high
-    assert txt("Aapka khata band ho jayega, abhi OTP bhejo").risk in (Risk.medium, Risk.high)
+    assert txt("आपको डिजिटल अरेस्ट किया गया है").risk in (Risk.high, Risk.critical)
+    assert txt("Aapka khata band ho jayega, abhi OTP bhejo").risk in (Risk.medium, Risk.high, Risk.critical)
 
 
 @pytest.mark.parametrize("url", ["https://xn--hdfcbnk-4ya.com", "http://192.168.1.5/x", "https://www.sbi.co.in@evil.top/login",
@@ -77,7 +77,7 @@ def test_llm_can_only_raise(monkeypatch):
     "\U0001d5de\U0001d5ec\U0001d5d6 expired, your account will be blocked today",
 ])
 def test_newer_scam_patterns_reach_high(msg):
-    assert txt(msg).risk == Risk.high
+    assert txt(msg).risk in (Risk.high, Risk.critical)
 
 
 @pytest.mark.parametrize("msg", [

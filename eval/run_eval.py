@@ -11,7 +11,7 @@ ap.add_argument("--threshold", choices=["medium", "high"], default="medium")
 ap.add_argument("--show-errors", action="store_true")
 args = ap.parse_args()
 need = {"medium": 1, "high": 2}[args.threshold]
-LV = {"Low": 0, "Medium": 1, "High": 2}
+LV = {"Low": 0, "Medium": 1, "High": 2, "Critical": 3}
 
 rows = []
 for line in (pathlib.Path(__file__).parent / "dataset.tsv").read_text(encoding="utf-8").splitlines():

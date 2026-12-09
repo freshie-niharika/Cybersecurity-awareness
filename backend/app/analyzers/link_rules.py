@@ -87,7 +87,13 @@ def analyze_link(url: str):
         F.append(Finding(4, "The domain uses special/international characters that can imitate letters of a real brand (homoglyph trick).", C_BRAND, "Impersonation"))
     tld = host.rsplit(".", 1)[-1]
     if tld in ODD_TLDS and not is_ip:
-        F.append(Finding(2, f"The '.{tld}' ending is cheap and very common on scam sites (not proof by itself).", C_PHISH, "Deception"))
+        F.append(Finding(3, f"The '.{tld}' ending is cheap and very common on scam sites (not proof by itself).", C_PHISH, "Deception"))
+
+    host_words = re.split(r"[-.]+", host)
+    lure_words = {"prize", "winner", "lucky", "reward", "gift", "cashback", "claim", "refund", "kyc", "login", "verify", "facebook", "bank"}
+    matched_lures = sorted(lure_words.intersection(host_words))
+    if matched_lures:
+        F.append(Finding(3, "The domain name contains scam-lure words: " + ", ".join(matched_lures) + ".", C_PHISH, "Deception"))
 
     # Brand impersonation
     norm = deglyph(host)

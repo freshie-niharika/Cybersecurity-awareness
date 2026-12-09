@@ -175,7 +175,7 @@ def analyze_text(text: str) -> List[Finding]:
 
     # Signal-combination category & bonus
     combo_cat = _combo_category(matched_groups, norm)
-    if len(matched_groups) >= 3:
+    if len(matched_groups) >= 2:
         F.append(Finding(2, f"Multiple scam signals combined ({', '.join(sorted(matched_groups))}).", combo_cat, "Multi-signal coercion"))
 
     # Assign combo category to scored findings that had category=None
@@ -184,9 +184,14 @@ def analyze_text(text: str) -> List[Finding]:
             f.category = combo_cat
 
     # Genuine transactional / OTP-delivery advisory guard
-    is_genuine_info = (TXN_ALERT.search(norm) or OTP_DELIVERY.search(norm)) and advisory
+    is_genuine_info = (
+        (TXN_ALERT.search(norm) or OTP_DELIVERY.search(norm) or
+         re.search(r"\b(otp|pin|cvv|password|mpin)\b", norm))
+        and advisory
+        and "CREDENTIAL" not in matched_groups
+    )
     scam_core = matched_groups - {"URGENCY", "CONTACT_ASK"}
-    if is_genuine_info and not scam_core:
+    if is_genuine_info:
         # Keep informational notes, zero out accidental urgency/contact weights
         F = [Finding(0, f.reason, None, f.tactic) for f in F]
     if advisory and "CREDENTIAL" not in matched_groups:

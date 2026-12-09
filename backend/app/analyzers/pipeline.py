@@ -8,8 +8,8 @@ from .types import *
 from . import link_rules, text_rules, reputation, llm
 from .. import db, security
 
-LEVEL = {Risk.low: 0, Risk.medium: 1, Risk.high: 2}
-BY_LEVEL = {0: Risk.low, 1: Risk.medium, 2: Risk.high}
+LEVEL = {Risk.low: 0, Risk.medium: 1, Risk.high: 2, Risk.critical: 3}
+BY_LEVEL = {0: Risk.low, 1: Risk.medium, 2: Risk.high, 3: Risk.critical}
 OFFICIAL_BANK = ("Don't use any link or number in the message. Open your bank's official app, or call the number printed on your card "
                  "or on the bank's official website, and ask whether this is real.")
 VERIFY = {
@@ -31,11 +31,11 @@ VERIFY = {
 
 
 def risk_from_total(total: int) -> Risk:
-    return Risk.high if total >= 6 else Risk.medium if total >= 3 else Risk.low
+    return Risk.critical if total >= 12 else Risk.high if total >= 5 else Risk.medium if total >= 3 else Risk.low
 
 
 def build(findings: List[Finding], *, final: Optional[Risk] = None, model_note: Optional[str] = None,
-          extra_conf: str = "", llm_cat: str = "") -> AnalysisResult:
+          extra_conf: str = "", llm_cat: str = "", detection_status: str = "Detectable") -> AnalysisResult:
     scored = [f for f in findings if f.weight > 0]
     total = sum(f.weight for f in scored)
     risk = final or risk_from_total(total)
@@ -50,12 +50,15 @@ def build(findings: List[Finding], *, final: Optional[Risk] = None, model_note: 
     reasons = [f.reason for f in sorted(findings, key=lambda f: -f.weight)] or ["No known scam patterns matched."]
     conf = {Risk.low: "Low means our rules found no known red flags. It is NOT a guarantee: new scams and short or unusual messages can slip through.",
             Risk.medium: "Some warning signs, but genuine alerts can look like this too. Verify before you act.",
-            Risk.high: "Several strong scam signs. This is an automated estimate, not proof. Still verify through the official channel."}[risk]
+            Risk.high: "Several strong scam signs. This is an automated estimate, not proof. Still verify through the official channel.",
+            Risk.critical: "Critical coercion pattern detected. Stop communicating, do not pay or share credentials, and preserve evidence."}[risk]
     score = min(100, total * 10)
-    score = {Risk.low: min(score, 29), Risk.medium: max(30, min(score, 59)), Risk.high: max(60, score)}[risk]
+    score = {Risk.low: min(score, 29), Risk.medium: max(30, min(score, 69)),
+             Risk.high: max(70, min(score, 89)), Risk.critical: max(90, score)}[risk]
     return AnalysisResult(risk=risk, score=score,
                           category=category, manipulation_tactic=tactic, reasons=reasons, model_notes=model_note,
-                          confidence_note=(conf + " " + extra_conf).strip(), verify_step=VERIFY.get(category, VERIFY[C_NONE]))
+                          confidence_note=(conf + " " + extra_conf).strip(), verify_step=VERIFY.get(category, VERIFY[C_NONE]),
+                          detection_status=detection_status)
 
 
 def _rep_findings(kind: str, normalized_values: List[str]) -> List[Finding]:

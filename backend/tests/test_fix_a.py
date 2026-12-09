@@ -23,7 +23,7 @@ def test_signal_combinations_and_matched_highlight():
         "This is CBI officer, arrest warrant issued, stay on call and transfer to RBI safe account",
         use_external=False,
     )
-    assert r1.risk.value == "High"
+    assert r1.risk.value in ("High", "Critical")
     assert "Digital arrest" in r1.category
     assert any("Matched:" in reason for reason in r1.reasons)
 
@@ -60,6 +60,6 @@ def test_holdout_set():
         truth, _, msg = line.split("\t", 2)
         res = pipeline.analyze_text(msg, use_external=False)
         if truth == "scam":
-            assert res.risk.value in ("Medium", "High"), f"Missed holdout scam: {msg}"
+            assert res.risk.value in ("Medium", "High", "Critical"), f"Missed holdout scam: {msg}"
         else:
             assert res.risk.value == "Low", f"False alarm on holdout genuine: {msg}"

@@ -10,6 +10,7 @@ class Risk(str, Enum):
     low = "Low"        # means "no red flags found", NOT "safe"
     medium = "Medium"
     high = "High"
+    critical = "Critical"
 
 
 class AnalysisResult(BaseModel):
@@ -21,6 +22,7 @@ class AnalysisResult(BaseModel):
     model_notes: Optional[str] = None  # optional LLM context
     confidence_note: str
     verify_step: str
+    detection_status: str = "Detectable"
 
 
 class LinkRequest(BaseModel):

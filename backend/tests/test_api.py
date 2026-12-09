@@ -32,7 +32,7 @@ def test_input_limits():
 def test_call_chunk_text_and_end():
     sid = "test-session-1234"
     r = c.post("/analyze/call-chunk", data={"session_id": sid, "transcript_piece": "this is cbi you are under digital arrest"}).json()
-    assert r["risk"] == "High" and r["score"] >= 60
+    assert r["risk"] in ("High", "Critical") and r["score"] >= 60
     assert c.post("/analyze/call-chunk", data={"session_id": sid, "end": "true"}).json()["status"] == "ended"
 
 

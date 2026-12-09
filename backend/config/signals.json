@@ -21,7 +21,7 @@
       ]
     },
     "THREAT": {
-      "weight": 3,
+      "weight": 5,
       "tactic": "Fear + coercion",
       "label": "Threatens arrest, account/SIM/utility block, legal action, or leak",
       "patterns": [
@@ -29,7 +29,10 @@
         "\\b(arrest(ed)?|warrant|fir|money[\\s-]*laundering|contraband|illegal|drugs|seized|legal action|court case|virus detected|device hacked|computer has a virus)\\b|गिरफ्तार|ಬಂಧ",
         "\\b(account|a/c|khata|sim|card|upi|wallet|kyc|pan|aadhaar|aadhar|electricity|power|gas|fastag|bill|line|connection)\\b[^.\\n]{0,50}\\b(block(ed)?|suspend(ed)?|deactivat\\w*|freez\\w*|frozen|disconnect\\w*|cut|band|expire[sd]?|pending|update nahi|kat jayegi|kat di jayegi)\\b",
         "\\b(band ho jayega|khata band|sim band|bijli kat|line kat)\\b|खाता[^.\\n]{0,20}(बंद|ब्लॉक)|(केवाईसी|आधार|पैन|बिजली)[^.\\n]{0,40}(अपडेट नहीं|अपडेट करें|बंद|कट|लंबित)|(ಕೆವೈಸಿ|ಆಧಾರ್|ಬ್ಯಾಂಕ್|ಪ್ಯಾನ್)[^.\\n]{0,40}(ಅಪ್ಡೇಟ್ ಆಗಿಲ್ಲ|ಬಂದ್|ಬ್ಲಾಕ್|ಪೆಂಡಿಂಗ್)",
+        "\\b(trai|number|sim)\\b[^.\\n]{0,45}\\b(disconnect(ed)?|suspend(ed)?|blocked?|deactivat\\w*)\\b|ನಿಮ್ಮ\\s*ಖಾತೆ[^.\\n]{0,25}(ಬ್ಲಾಕ್|ನಿಲ್ಲಿಸ)",
         "\\b(nude|private|intimate|morphed)\\b[^.\\n]{0,35}\\b(video|photo|pic|image)s?\\b[^.\\n]{0,45}\\b(leak|viral|share|contacts|send)\\b"
+        ,"\\b(private|morphed|nude)\\b[^.\\n]{0,60}\\b(leak|send|share|viral)\\b[^.\\n]{0,30}\\b(family|friends|contacts)\\b"
+        ,"\\b(private\\s+(video|photo)|morphed\\s+(photo|image)|leak\\s+(it\\s+)?to\\s+(your\\s+)?(family|friends|contacts))\\b"
       ]
     },
     "URGENCY": {
@@ -117,7 +120,7 @@
       ]
     },
     "INVESTMENT": {
-      "weight": 4,
+      "weight": 5,
       "tactic": "Greed",
       "label": "Promises guaranteed returns or VIP stock/crypto trading tips",
       "patterns": [
@@ -131,6 +134,10 @@
       "patterns": [
         "\\b(instant loan|loan without (documents|cibil|kyc)|pre-?approved loan)\\b",
         "\\b(contact list|all contacts|morphed photo)\\b[^.\\n]{0,35}\\b(repay|send|viral|shame)\\b"
+        ,"\\b(repay|pay)\\b[^.\\n]{0,35}\\b(morphed|private|nude|photo|video)\\b[^.\\n]{0,35}\\b(contact list|family|friends|all contacts)\\b"
+        ,"\\b(repay|send)\\b[^.\\n]{0,50}\\b(morphed|private|nude)\\b[^.\\n]{0,50}\\b(photos?|contacts?|family|friends?)\\b"
+        ,"\\b(loan|amount)\\b[^.\\n]{0,50}\\b(approved|sanctioned)\\b[^.\\n]{0,50}\\b(processing|registration|security|advance)\\s+(fee|deposit|charge)\\b"
+        ,"\\bloan\\b.{0,100}\\b(processing fee|registration fee|advance fee|security deposit)\\b"
       ]
     },
     "PARCEL": {
@@ -144,5 +151,5 @@
   },
   "advisory_pattern": "\\b(do not|don'?t|never|dont|kisi ko na|mat)\\b[^.\\n]{0,25}\\b(share|disclose|give|tell|batayein|batayen|batao)\\b[^.\\n]{0,40}",
   "txn_alert_pattern": "\\b(debited|credited|a/c|txn|transaction)\\b[^.\\n]{0,80}\\b(avl\\.? ?bal|balance|ref(erence)? no)\\b",
-  "otp_delivery_pattern": "\\b(your|is) (otp|one time password)\\b[^.\\n]{0,50}\\b(valid for|for transaction|do not share|never share)\\b"
+  "otp_delivery_pattern": "\\b(your|is|aapka) (otp|one time password)\\b[^.\\n]{0,50}\\b(valid for|for transaction|do not share|never share|kisi ko na|mat batayein|batayein)\\b|\\botp\\b[^.\\n]{0,80}\\b(kisi ko na|kisi ko mat|do not share|never share|mat)\\b|\\b(your|aapka|ನಿಮ್ಮ)\\s+(otp|ಒಟಿಪಿ)\\b[^.\\n]{0,30}\\b(do not share|never share|kisi ko na|mat batayein|ಹಂಚಿಕೊಳ್ಳಬೇಡಿ)\\b"
 }

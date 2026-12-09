@@ -24,6 +24,18 @@
   }
   initLang();
 
+  const togglePassword = $('#togglePassword');
+  if (togglePassword) {
+    togglePassword.addEventListener('click', () => {
+      const input = $('#authPass');
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      togglePassword.textContent = showing ? 'Show' : 'Hide';
+      togglePassword.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      togglePassword.setAttribute('aria-pressed', String(!showing));
+    });
+  }
+
   $$('.seg button[data-authmode]').forEach(b => {
     b.addEventListener('click', () => {
       $$('.seg button[data-authmode]').forEach(x => {
@@ -63,14 +75,24 @@
     const email = $('#authEmail').value.trim();
     const password = $('#authPass').value;
     const msg = $('#authMsg');
-    msg.textContent = window.SSI18n ? SSI18n.t('signing_in') : 'Signing in…';
+    const submitters = $$('#emailAuthForm button[type="submit"]');
+    submitters.forEach(button => { button.disabled = true; });
+    msg.textContent = action === 'register'
+      ? 'Creating account…'
+      : (window.SSI18n ? SSI18n.t('signing_in') : 'Signing in…');
+    msg.className = 'auth-message';
     try {
       const r = await postJson('/auth/' + action, { email, password });
       localStorage.setItem('ss_token', r.token);
       localStorage.setItem('ss_auth_mode', 'email');
       localStorage.setItem('ss_auth_label', r.email || email);
       location.href = 'index.html';
-    } catch (e) { msg.textContent = e.message; }
+    } catch (e) {
+      msg.textContent = e.message;
+      msg.className = 'auth-message error';
+    } finally {
+      submitters.forEach(button => { button.disabled = false; });
+    }
   });
 
   $('#otpReqForm').addEventListener('submit', async ev => {
@@ -103,6 +125,7 @@
   $('#guestBtn').addEventListener('click', () => {
     localStorage.setItem('ss_auth_mode', 'guest');
     localStorage.removeItem('ss_auth_label');
+    localStorage.removeItem('ss_token');
     location.href = 'index.html';
   });
 })();
