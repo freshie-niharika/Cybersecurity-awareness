@@ -1,0 +1,256 @@
+{
+"rules": [
+{
+"id": "digital_arrest",
+"pattern": "digital[\\s-]*arrest|डिजिटल\\s*अरेस्ट|ಡಿಜಿಟಲ್\\s*ಅರೆಸ್ಟ್",
+"weight": 6,
+"category": "Digital arrest / authority impersonation",
+"tactic": "Fear + authority",
+"reason": "Mentions a 'digital arrest'. No Indian agency arrests or investigates anyone over a phone or video call."
+},
+{
+"id": "arrest_threat",
+"pattern": "\\b(arrest(ed)?|warrant|cbi|narcotics|ncb|money[\\s-]*laundering|enforcement directorate|customs (officer|department)|cyber ?crime (branch|police)|supreme court|fir (has been |is )?(registered|filed))\\b|गिरफ्तार|गिरफ़्तार|ಬಂಧ",
+"weight": 4,
+"category": "Digital arrest / authority impersonation",
+"tactic": "Fear + authority",
+"reason": "Invokes police, CBI, customs or courts and threatens arrest to frighten you into obeying."
+},
+{
+"id": "legal_action",
+"pattern": "\\b(legal action|court case|police complaint|case (will be|has been|is|was|been) (filed|registered|lodged))\\b",
+"weight": 2,
+"category": "Digital arrest / authority impersonation",
+"tactic": "Fear + authority",
+"reason": "Threatens legal action. Pressure like this is a classic scare tactic."
+},
+{
+"id": "safe_account",
+"pattern": "\\b(safe|secure|rbi|supervision|verification)\\s+account\\b|transfer\\b[^.\\n]{0,60}\\b(for verification|to (the )?(rbi|court|supreme court))",
+"weight": 6,
+"category": "Digital arrest / authority impersonation",
+"tactic": "Fear + authority",
+"reason": "Asks you to move money to a 'safe' or 'verification' account. No genuine authority ever asks for this."
+},
+{
+"id": "otp_request",
+"pattern": "\\b(share|send|tell|give|provide|read(?: out)?|forward|reply with|enter|submit)\\b[^.\\n]{0,35}\\b(otp|pin|cvv|password|passcode|mpin|upi pin)\\b|\\botp\\b[^.\\n]{0,20}\\b(bhej|bata|batao|bhejo|dijiye|batayein|share kar)|ओटीपी[^.\\n]{0,20}(बता|भेज|शेयर)|ಒಟಿಪಿ[^.\\n]{0,20}(ಹೇಳಿ|ಕಳುಹಿಸ|ಹಂಚಿಕೊಳ್ಳ)",
+"weight": 4,
+"category": "OTP / PIN fraud",
+"tactic": "Credential harvesting",
+"reason": "Asks you to share an OTP/PIN/password. Banks and agencies never ask for these."
+},
+{
+"id": "upi_pin_receive",
+"pattern": "(enter|put|type)[^.\\n]{0,20}upi pin[^.\\n]{0,40}(receive|credit|refund|get)|collect request|approve[^.\\n]{0,20}request[^.\\n]{0,30}(refund|receive)",
+"weight": 5,
+"category": "KYC / UPI refund / account-block fraud",
+"tactic": "Credential harvesting",
+"reason": "You never need your UPI PIN to RECEIVE money. Entering it or approving a 'collect request' sends money OUT."
+},
+{
+"id": "kyc_update",
+"pattern": "\\b(kyc|pan|aadhaar|aadhar)\\b[^.\\n]{0,50}\\b(update|updat\\w+|expire[sd]?|verify|verification|pending|mandatory|suspend\\w*)\\b|केवाईसी|ಕೆವೈಸಿ",
+"weight": 3,
+"category": "KYC / UPI refund / account-block fraud",
+"tactic": "Fear + urgency",
+"reason": "Says your KYC/PAN/Aadhaar needs urgent updating, a common hook for phishing links and fake apps."
+},
+{
+"id": "account_block",
+"pattern": "\\b(account|card|sim|upi|wallet|number|a/c)\\b[^.\\n]{0,50}\\b(block(ed)?|suspend(ed)?|deactivat\\w+|clos(ed|ure)|freez\\w+|frozen|disconnect\\w*)\\b|(खाता|अकाउंट|सिम)[^.\\n]{0,20}(बंद|ब्लॉक)|(khata|account|sim)\\s+(band|block|suspend)\\s+ho|ಬ್ಲಾಕ್",
+"weight": 3,
+"category": "KYC / UPI refund / account-block fraud",
+"tactic": "Fear + urgency",
+"reason": "Threatens that your account/SIM/card will be blocked, pushing you to act without thinking."
+},
+{
+"id": "refund_hook",
+"pattern": "\\b(refund|cashback|reversal)\\b[^.\\n]{0,60}\\b(click|link|apk|app|claim|approve)\\b",
+"weight": 3,
+"category": "KYC / UPI refund / account-block fraud",
+"tactic": "Greed + urgency",
+"reason": "Offers a refund/cashback that you must click or approve, a typical bait."
+},
+{
+"id": "prize",
+"pattern": "\\b(you (have )?won|congrat\\w*[^.\\n]{0,40}\\b(won|selected|winner|prize|reward|lucky|cashback|gift|iphone)\\b|you (have been|are|were) (selected|chosen)|free (iphone|recharge|laptop|gift|data)|claim (your|the) (prize|gift|reward|cashback)|lucky (draw|winner|customer)|lottery|kbc|prize|gift card|reward points?[^.\\n]{0,30}(expire|worth|redeem))\\b|लॉटरी|इनाम|ಲಾಟರಿ|ಬಹುಮಾನ",
+"weight": 4,
+"category": "Lottery / prize scam",
+"tactic": "Greed",
+"reason": "Claims you won a prize/lottery you never entered. Genuine prizes never require you to pay or share details first."
+},
+{
+"id": "advance_fee",
+"pattern": "\\b(processing|registration|clearance|customs|release|delivery|insurance|gst|tax) (fee|charge|deposit)s?\\b|\\bsecurity deposit\\b|\\bpay\\b[^.\\n]{0,25}\\bto (claim|receive|release|unlock)\\b",
+"weight": 3,
+"category": null,
+"tactic": "Advance-fee",
+"reason": "Asks for a fee before you can receive money/goods/a job. Paying up front is the core of advance-fee fraud."
+},
+{
+"id": "job",
+"pattern": "\\b(work from home|part[- ]time job|task[- ]based|like (and )?(subscribe )?(videos?|youtube)|earn [₹rs.\\s]*\\d[\\d,]*\\s*(per day|daily|/day)|daily (income|payout)|telegram (group|channel)|hiring (urgent|now))\\b",
+"weight": 3,
+"category": "Fake job / task scam",
+"tactic": "Greed",
+"reason": "Offers easy money for simple tasks or from home. Unsolicited job offers like this are a known scam model."
+},
+{
+"id": "parcel",
+"pattern": "\\b(parcel|package|courier|consignment|shipment|fedex|dhl|blue ?dart|india post)\\b[^.\\n]{0,80}\\b(held|stuck|seized|returned|customs|incomplete address|redeliver|reschedule|illegal|contraband|drugs|passport|unclaimed)\\b",
+"weight": 3,
+"category": "Parcel / courier scam",
+"tactic": "Fear + urgency",
+"reason": "Mentions a parcel that is held/seized/needs action. Scammers use fake courier problems to extract money or data."
+},
+{
+"id": "family_emergency",
+"pattern": "\\b(i am|i'm|im) in (trouble|an accident|police custody|jail|hospital)\\b|\\bthis is my new number\\b|\\bnew number\\b[^.\\n]{0,20}(save|whatsapp)|\\bdon'?t tell (anyone|mom|dad|papa|mummy|mama)\\b|\\b(send|transfer)\\b[^.\\n]{0,15}(money|₹|rs\\.?|inr)[^.\\n]{0,25}(urgent|now|immediately|asap)",
+"weight": 4,
+"category": "Family emergency / voice-clone scam",
+"tactic": "Trust (fake relative)",
+"reason": "Sounds like a relative/friend in sudden trouble needing money fast. Voices can be cloned, so call them back on their known number."
+},
+{
+"id": "remote_access",
+"pattern": "\\b(anydesk|teamviewer|quick ?support|rustdesk|screen ?shar\\w+|install[^.\\n]{0,25}(apk|app)|\\.apk)\\b",
+"weight": 4,
+"category": "Remote-access app scam",
+"tactic": "Control of your device",
+"reason": "Asks you to install an app or share your screen, which can hand over control of your phone/bank apps."
+},
+{
+"id": "secrecy",
+"pattern": "\\b(don'?t|do not) (tell|inform|disconnect|hang up)\\b|\\bstay on (the )?(video )?call\\b|\\bkeep (this )?(confidential|secret)\\b|\\bdo not (contact|speak to) (anyone|family)\\b",
+"weight": 3,
+"category": null,
+"tactic": "Isolation / secrecy",
+"reason": "Tells you to stay on the line or keep it secret. Scammers isolate victims so nobody can talk them out of it."
+},
+{
+"id": "urgency",
+"pattern": "\\b(urgent(ly)?|immediately|right now|within \\d+\\s*(hours?|hrs?|minutes?|mins?)|last chance|expires? (today|tonight)|act now|today only|asap|turant|jaldi|24 ghante)\\b|तुरंत|अभी|जल्दी|24 घंटे|ತಕ್ಷಣ|ಈಗಲೇ",
+"weight": 2,
+"category": null,
+"tactic": "Urgency",
+"reason": "Creates time pressure. Scammers rush you so you skip verifying."
+},
+{
+"id": "callback_number",
+"pattern": "\\b(call|whatsapp|contact|dial)\\b[^.\\n]{0,25}(\\+?91[\\s-]?)?[6-9]\\d{9}\\b",
+"weight": 2,
+"category": null,
+"tactic": "Redirect to scammer",
+"reason": "Asks you to call/WhatsApp a personal mobile number instead of an official helpline."
+},
+{
+"id": "authority_claim",
+"pattern": "\\b(we are from|this is|calling from|speaking from|i am (an? )?(officer|inspector|sub[- ]?inspector)|officer from)\\b[^.\\n]{0,30}\\b(police|cbi|ncb|customs|trai|rbi|income tax|enforcement|cyber ?cell|cyber ?crime|court|narcotics)\\b",
+"weight": 4,
+"category": "Digital arrest / authority impersonation",
+"tactic": "Fear + authority",
+"reason": "Claims to be from the police, a court or a government agency. Real agencies do not contact you like this to demand action or money."
+},
+{
+"id": "case_against_you",
+"pattern": "\\b(case|fir|complaint|warrant|notice)\\b[^.\\n]{0,40}\\b(against|in) (you|your)\\b|\\byour (aadhaar|aadhar|sim|pan|mobile number|number|parcel|account)\\b[^.\\n]{0,40}\\b(misused|used in|linked to|involved in|illegal|money[\\s-]*laundering|fraud)\\b",
+"weight": 4,
+"category": "Digital arrest / authority impersonation",
+"tactic": "Fear + authority",
+"reason": "Says a case or illegal activity is linked to you or your Aadhaar/SIM/account. This is the usual opening of an impersonation scam."
+},
+{
+"id": "video_call_pressure",
+"pattern": "\\b(skype|zoom|google meet|video call)\\b[^.\\n]{0,30}\\b(join|now|immediately|verification)\\b|\\bjoin\\b[^.\\n]{0,25}\\b(skype|zoom|video) call\\b",
+"weight": 3,
+"category": "Digital arrest / authority impersonation",
+"tactic": "Isolation / secrecy",
+"reason": "Pushes you onto a video call. Genuine agencies never 'verify' or question you over Skype, Zoom or WhatsApp video."
+},
+{
+"id": "investment",
+"pattern": "\\bguaranteed (returns?|profits?|income)\\b|\\b\\d{2,3}\\s?% (returns?|profits?)\\b|\\bdouble your (money|investment)\\b|\\b(crypto|forex|stock|trading|ipo|bitcoin)\\b[^.\\n]{0,60}\\b(guaranteed|assured|sure[- ]shot|risk[- ]free)\\b|\\b(vip|premium) (group|tips|signals)\\b|\\b(whatsapp|telegram) group\\b[^.\\n]{0,50}\\b(invest\\w*|profits?|returns?|trading|stocks?)\\b|\\binvest(ing)?\\b[^.\\n]{0,40}\\b(guaranteed|assured)\\b",
+"weight": 6,
+"category": "Investment / trading scam",
+"tactic": "Greed",
+"reason": "Promises guaranteed or very high returns. No real investment can guarantee profit, and this is how most investment scams start."
+},
+{
+"id": "utility_cut",
+"pattern": "\\b(electricity|power|gas|water|broadband|fastag|dth|postpaid|mobile|jio|airtel|bsnl)\\b[^.\\n]{0,60}\\b(disconnect\\w*|cut|deactivat\\w+|barred|terminat\\w+|suspend\\w*)\\b|\\b(bill|payment)\\b[^.\\n]{0,30}\\b(unpaid|overdue|pending)\\b[^.\\n]{0,60}\\b(tonight|today|disconnect\\w*|cut)\\b",
+"weight": 4,
+"category": "Utility bill / disconnection scam",
+"tactic": "Fear + urgency",
+"reason": "Threatens to cut your electricity, gas, phone or FASTag today unless you act. Utilities send written notices; they do not threaten same-night cuts by SMS."
+},
+{
+"id": "loan_offer",
+"pattern": "\\b(loan|credit limit)\\b[^.\\n]{0,40}\\b(approved|sanctioned|pre-?approved|disbursed)\\b|\\binstant loan\\b|\\bloan without (documents|cibil|kyc)\\b",
+"weight": 3,
+"category": "Loan / advance-fee scam",
+"tactic": "Greed",
+"reason": "Says a loan is already approved that you did not apply for. Scammers then ask for a 'processing fee' before sending anything."
+},
+{
+"id": "tax_refund",
+"pattern": "\\b(income tax|it dept|itr|tds|gst)\\b[^.\\n]{0,40}\\brefund\\b|\\brefund\\b[^.\\n]{0,40}\\b(income tax|itr)\\b",
+"weight": 4,
+"category": "KYC / UPI refund / account-block fraud",
+"tactic": "Greed + urgency",
+"reason": "Claims an income-tax or GST refund is waiting. Refunds are only credited to your registered account; you never need to enter bank details via a message."
+},
+{
+"id": "download_link",
+"pattern": "\\b(download|install)\\b[^.\\n]{0,40}\\b(from (this |the |below )?link|via (this )?link|using (this |the )?link)\\b|\\bclick\\b[^.\\n]{0,25}\\b(to )?(download|install)\\b|\\bapp\\b[^.\\n]{0,25}\\bfrom (the |this )?link\\b",
+"weight": 3,
+"category": "Remote-access app scam",
+"tactic": "Control of your device",
+"reason": "Asks you to download an app from a link. Apps sent in messages can read your SMS and OTPs and empty your bank account."
+},
+{
+"id": "sextortion",
+"pattern": "\\b(nude|private|intimate|obscene)\\b[^.\\n]{0,30}\\b(video|videos|photos?|pics?|recording)\\b[^.\\n]{0,50}\\b(viral|leak\\w*|share|post|send to (your )?(family|friends|contacts))\\b|\\bpay\\b[^.\\n]{0,30}\\bor (i|we) (will|shall) (leak|share|post|send)\\b|\\b(i|we) (have|recorded) your (video|screen ?recording)\\b",
+"weight": 6,
+"category": "Blackmail / sextortion",
+"tactic": "Fear + shame",
+"reason": "Threatens to leak private photos or videos unless you pay. Do not pay: payments never end it. Save the evidence and report it."
+},
+{
+"id": "loan_harassment",
+"pattern": "\\b(morphed|nude) (photo|pic|image)s?\\b[^.\\n]{0,40}\\b(contact list|contacts|family|friends)\\b|\\brepay\\b[^.\\n]{0,30}\\b(or|else)\\b[^.\\n]{0,30}\\b(send to (your )?contacts|shame|viral)\\b",
+"weight": 5,
+"category": "Loan / advance-fee scam",
+"tactic": "Fear + shame",
+"reason": "Uses loan-app harassment or contact-list blackmail language. Do not pay extortion demands; preserve screenshots and report to 1930."
+},
+{
+"id": "cyber_kidnapping",
+"pattern": "\\b(don'?t|do not) (leave|go out|tell)[^.\\n]{0,30}\\b(kidnap|abduct|ransom|hostage)\\b|\\b(pay|transfer) ransom\\b|\\bisolate yourself\\b",
+"weight": 5,
+"category": "Digital arrest / authority impersonation",
+"tactic": "Fear + isolation",
+"reason": "Contains isolation or ransom/kidnapping extortion cues. Contact family directly using a pre-agreed safe word or call 112."
+}
+],
+"advisory": "\\b(do not|don'?t|never|dont|kisi ko na)\\b[^.\\n]{0,25}\\b(share|disclose|give|tell|batayein|batayen)\\b[^.\\n]{0,40}",
+"txn_alert": "\\b(debited|credited|a/c|txn|transaction)\\b[^.\\n]{0,80}\\b(avl\\.? ?bal|balance|ref(erence)? no)\\b",
+"verify": {
+"Digital arrest / authority impersonation": "Hang up. No police, CBI or court action happens over a call or video call, and no one needs money moved to a 'safe account'. Call your local police station or the national cyber-crime helpline (see Respond tab) yourself, and talk to a family member.",
+"KYC / UPI refund / account-block fraud": "Don't use any link or number in the message. Open your bank's official app, or call the number printed on your card or on the bank's official website, and ask whether this is real.",
+"OTP / PIN fraud": "Don't use any link or number in the message. Open your bank's official app, or call the number printed on your card or on the bank's official website, and ask whether this is real.",
+"Brand impersonation (possible phishing)": "Don't use any link or number in the message. Open your bank's official app, or call the number printed on your card or on the bank's official website, and ask whether this is real. Type the official website address yourself.",
+"Fake job / task scam": "Check the company on its official website and contact it through details you find yourself. Never pay to get a job or 'unlock' task earnings.",
+"Parcel / courier scam": "Check the parcel only on the courier's official app/site using your own tracking number. Don't pay fees via a link.",
+"Family emergency / voice-clone scam": "Call the person back on the number you already have, or ask a question only they could answer, before sending any money.",
+"Lottery / prize scam": "If you never entered a draw, you haven't won. Don't pay fees or share details. Verify only through the organisation's official website.",
+"Remote-access app scam": "Do not install the app or share your screen. Real support never needs control of your phone. Uninstall it if already done and see the Respond tab.",
+"Suspicious link (possible phishing)": "Don't open the link. Go to the organisation's official app or type its website address yourself.",
+"Investment / trading scam": "Don't join the group or send money. No real investment guarantees returns. Check any firm on the SEBI website (sebi.gov.in) and use only SEBI-registered apps and brokers.",
+"Utility bill / disconnection scam": "Don't call the number in the message. Check your bill in the utility's official app or website, or call the number printed on your last bill.",
+"Loan / advance-fee scam": "A real lender never asks for a fee before paying out a loan. Check the lender is RBI-registered and use only its official app or branch.",
+"Blackmail / sextortion": "Do not pay and do not reply. Take screenshots, block the account, and report it on the national cyber-crime portal or helpline 1930 (see Respond tab). You are the victim, not at fault.",
+"No known scam pattern found": "No red flags were found, but that is not a guarantee. If it asks for money, OTPs or urgent action, confirm through the organisation's official app or website, not through this message."
+},
+"none_category": "No known scam pattern found"
+}

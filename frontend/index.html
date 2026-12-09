@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d4c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>ScamShield</title>
+</head>
+
+<body>
+  <header class="top">
+    <div class="top-left">
+      <button id="menuToggle" class="icon-btn" aria-label="Toggle navigation" aria-expanded="false"
+        aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5v-6l8-3z" />
+          <path class="tick" d="M8.5 12l2.5 2.5 4.5-5" />
+        </svg>
+        <span>ScamShield</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="netBadge" class="net-badge" role="status" aria-live="polite">ONLINE</span>
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+    </div>
+  </header>
+  <div id="offline" class="banner hidden" role="status"></div>
+
+  <div class="shell">
+    <div id="sidebarBackdrop" class="backdrop hidden" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <button id="panicBtn" class="panic-btn">I'm being scammed now</button>
+      <nav aria-label="Main">
+        <button data-tab="check"><span class="nav-num">01</span><span data-i18n="check">Check</span></button>
+        <button data-tab="learn"><span class="nav-num">02</span><span data-i18n="learn">Learn</span></button>
+        <button data-tab="respond"><span class="nav-num">03</span><span data-i18n="respond">Respond</span></button>
+        <button data-tab="report"><span class="nav-num">04</span><span data-i18n="report">Report</span></button>
+        <button data-tab="apex"><span class="nav-num">05</span><span>Apex</span></button>
+        <button data-tab="faq"><span class="nav-num">06</span><span>FAQ</span></button>
+        <button data-tab="settings"><span class="nav-num">07</span><span>Settings</span></button>
+        <button data-tab="account"><span class="nav-num">08</span><span>Account</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="sidebarUser" class="small mono">GUEST / LOCAL</div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <main>
+        <!-- ===== CHECK ===== -->
+        <section id="check" class="tab">
+          <div class="intro">
+            <h1>Is this a scam?</h1>
+            <p>Check a link, message, screenshot or call. You get a clear answer and the reason why.</p>
+          </div>
+
+          <div class="seg" role="tablist" aria-label="What to check">
+            <button role="tab" data-mode="link" class="on" aria-selected="true">Link / QR</button>
+            <button role="tab" data-mode="text" aria-selected="false">Message</button>
+            <button role="tab" data-mode="number" aria-selected="false">Number</button>
+            <button role="tab" data-mode="shot" aria-selected="false">Screenshot</button>
+            <button role="tab" data-mode="call" aria-selected="false">Call</button>
+            <button role="tab" data-mode="apk" aria-selected="false">APK</button>
+          </div>
+
+          <div class="panel" id="p-link">
+            <label for="linkIn">Link, or text from a QR code (incl. upi://pay)</label>
+            <input id="linkIn" type="text" inputmode="url" maxlength="2048" autocomplete="off" placeholder="https://… or upi://pay?…">
+            <button id="linkGo" class="primary block">Check link / QR</button>
+          </div>
+
+          <div class="panel hidden" id="p-text">
+            <label for="textIn">SMS, WhatsApp, email, or OTP-request text</label>
+            <textarea id="textIn" rows="5" maxlength="5000" placeholder="Paste the message here (never paste real OTPs)"></textarea>
+            <button id="textGo" class="primary block">Check message</button>
+          </div>
+
+          <div class="panel hidden" id="p-number">
+            <label for="numIn">Phone number (Partial check: format + community hash count)</label>
+            <input id="numIn" type="tel" maxlength="20" autocomplete="off" placeholder="+91 98765 43210">
+            <button id="numGo" class="primary block">Check number</button>
+            <p class="small">Cannot verify caller identity (spoofing is possible). Format rules marked TODO-VERIFY.</p>
+          </div>
+
+          <div class="panel hidden" id="p-shot">
+            <label class="drop" for="shotIn">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <circle cx="9" cy="10" r="1.6" />
+                <path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" />
+              </svg>
+              <b>Choose a screenshot</b>
+              <span>PNG, JPG or WebP, up to 5 MB</span>
+              <input id="shotIn" type="file" accept="image/png,image/jpeg,image/webp">
+            </label>
+            <p id="shotStatus" class="small" role="status"></p>
+            <div id="qrFound" class="hidden card"></div>
+            <div id="shotChecklist" class="hidden card">
+              <h3>Payment screenshot checklist (Partial)</h3>
+              <p class="small">Fake payment-screenshot detection is unreliable—ScamShield never gives an authenticity verdict on screenshots.</p>
+              <ul>
+                <li>Open your own bank or UPI app directly to verify if the balance actually changed.</li>
+                <li>Do not rely on a screenshot sent by a buyer or stranger.</li>
+              </ul>
+            </div>
+            <button id="screenAnalyzeBtn" type="button" class="block">Analyze my screen (1 frame, local OCR)</button>
+            <textarea id="shotText" rows="5" class="hidden" maxlength="5000"
+              aria-label="Text read from the screenshot"></textarea>
+            <button id="shotGo" class="primary block hidden">Check this text</button>
+            <details class="more">
+              <summary>How this works</summary>
+              <p>The text is read on your phone and the image is never uploaded. Reading can make mistakes, so fix the
+                text before checking.</p>
+              <p>Scanning a QR code is only for <b>paying</b>. You never need a QR code or PIN to <b>receive</b> money.
+              </p>
+            </details>
+          </div>
+
+          <div class="panel hidden" id="p-call">
+            <p class="lead">Put the call on speakerphone, then tap Start. Use this only for calls you are part of.</p>
+            <button id="callStart" class="primary block">Start live check</button>
+            <div id="callLive" class="hidden">
+              <div class="listen"><span class="dot" aria-hidden="true"></span><b id="listenLbl">Listening…</b>
+                <button id="callStop" class="danger">Stop</button>
+              </div>
+              <div class="meter" aria-label="Risk meter">
+                <div id="meterBar"></div>
+              </div>
+              <p id="meterLbl" class="small" role="status"></p>
+              <div id="callAlert" class="alert hidden" role="alert"></div>
+            </div>
+            <p id="callMsg" class="small" role="status"></p>
+            <details class="more">
+              <summary>Microphone not working? Type what the caller says</summary>
+              <textarea id="callType" rows="3" maxlength="2000"
+                placeholder="e.g. 'You are under digital arrest, do not disconnect'"></textarea>
+              <div class="row"><button id="callAdd" class="primary">Add</button><button id="callClear">Clear</button>
+              </div>
+            </details>
+            <details class="more">
+              <summary>Privacy, voice-clone &amp; offline note</summary>
+              <p>Tell the other person if you are recording, where the law requires it. Audio is processed in short pieces and discarded.</p>
+              <p><b>Voice-clone detection is NOT claimed.</b> For emergency money requests sounding like family, hang up, call their saved number, and use a pre-agreed family safe word.</p>
+              <p class="small">Browser speech recognition may require internet; typed-input fallback above works 100% offline. (TODO-VERIFY offline STT engine.)</p>
+            </details>
+            <div id="callResult"></div>
+          </div>
+
+          <div class="panel hidden" id="p-apk">
+            <label class="drop" for="apkIn">
+              <b>Choose an .apk file to inspect (never executed)</b>
+              <span>Best-effort static check for lure names &amp; risky permissions (up to 50 MB)</span>
+              <input id="apkIn" type="file" accept=".apk,application/vnd.android.package-archive">
+            </label>
+            <p id="apkStatus" class="small" role="status"></p>
+          </div>
+
+          <div id="result" aria-live="polite"></div>
+        </section>
+
+        <!-- ===== LEARN ===== -->
+        <section id="learn" class="tab hidden">
+          <div class="intro">
+            <h1>Learn</h1>
+            <p>Know the tricks before they reach you. Six categories covering common scams in India.</p>
+          </div>
+          <div class="seg" role="tablist" aria-label="Learn">
+            <button role="tab" data-sub="scams" class="on" aria-selected="true">Common scams</button>
+            <button role="tab" data-sub="quiz" aria-selected="false">Quick quiz</button>
+          </div>
+          <div id="l-scams">
+            <input id="learnSearch" type="search" maxlength="100" placeholder="Filter scams (e.g. UPI, digital arrest, APK…)" aria-label="Filter scam guides">
+            <div id="cards"></div>
+          </div>
+          <div id="l-quiz" class="hidden">
+            <div id="quiz" class="card"></div>
+          </div>
+        </section>
+
+        <!-- ===== RESPOND ===== -->
+        <section id="respond" class="tab hidden">
+          <div class="intro">
+            <h1>Get help</h1>
+            <p>Tell us what happened to see what to do next.</p>
+          </div>
+
+          <div class="sos card">
+            <div><b>National Cyber Crime Helpline</b><span class="small">Report fraud as fast as you can</span></div>
+            <a id="call1930" class="callbtn" href="tel:1930">Call 1930</a>
+          </div>
+
+          <h2>What happened?</h2>
+          <div id="scenarios" class="grid"></div>
+          <div id="steps" class="card hidden" tabindex="-1"></div>
+
+          <h2>More help</h2>
+          <div id="helplines" class="card list"></div>
+
+          <details class="card fold">
+            <summary>Create a complaint summary</summary>
+            <p class="small">Made on your phone and not sent anywhere. Copy it into the official portal or read it out
+              on the helpline.</p>
+            <form id="cForm">
+              <label>When<input name="when" maxlength="60" placeholder="Date and time"></label>
+              <label>Amount lost (₹), if any<input name="amount" maxlength="20" inputmode="decimal"></label>
+              <label>Payment mode / transaction ID<input name="txn" maxlength="80"></label>
+              <label>Scammer's number, link or UPI ID<input name="who" maxlength="120"></label>
+              <label>What happened<textarea name="what" rows="3" maxlength="800"></textarea></label>
+              <button type="submit" class="primary block">Create summary</button>
+            </form>
+            <div id="cOut" class="hidden"><textarea id="cText" rows="9" readonly
+                aria-label="Complaint summary"></textarea><button id="cCopy" class="block">Copy</button></div>
+          </details>
+        </section>
+
+        <!-- ===== REPORT ===== -->
+        <section id="report" class="tab hidden">
+          <div class="intro">
+            <h1>Report</h1>
+            <p>Help others by reporting a scam number or link. Only a one-way hash is stored, never the number or link
+              itself.</p>
+          </div>
+          <form id="rForm" class="card">
+            <label>Type<select name="type">
+                <option value="phone">Phone number</option>
+                <option value="link">Link</option>
+              </select></label>
+            <label>Number or link<input name="target" maxlength="2048" required></label>
+            <button type="submit" class="primary block">Submit report</button>
+          </form>
+          <div id="rOut" aria-live="polite"></div>
+          <details class="card fold">
+            <summary>Your data</summary>
+            <p class="small">Remove your anonymous account, consents and reports from our server.</p>
+            <button id="delData" class="danger block">Delete my data</button>
+            <p id="delMsg" class="small" role="status"></p>
+          </details>
+        </section>
+
+        <!-- ===== APEX ===== -->
+        <section id="apex" class="tab hidden">
+          <div class="intro">
+            <h1>Apex Assistant</h1>
+            <p>Offline retrieval assistant grounded ONLY in ScamShield FAQs, scam guides, and Respond playbooks. No invented facts.</p>
+          </div>
+          <div class="card apex-bar">
+            <span id="apexModeBadge" class="chip mono">OFFLINE RETRIEVAL</span>
+            <button id="apexClear" type="button">Clear history</button>
+          </div>
+          <div id="apexLog" class="apex-log card" aria-live="polite"></div>
+          <form id="apexForm" class="apex-form">
+            <label class="hidden" for="apexIn">Ask Apex</label>
+            <input id="apexIn" type="text" maxlength="500" placeholder="Ask about a scam, privacy, QR codes, or say 'I was scammed'…" required>
+            <button type="submit" class="primary">Ask Apex</button>
+          </form>
+        </section>
+
+        <!-- ===== FAQ ===== -->
+        <section id="faq" class="tab hidden">
+          <div class="intro">
+            <h1>FAQ</h1>
+            <p>Searchable answers on using the app, privacy, scams, and what to do after a scam.</p>
+          </div>
+          <input id="faqSearch" type="search" maxlength="100" placeholder="Search FAQs…" aria-label="Search FAQs">
+          <div id="faqList"></div>
+        </section>
+
+        <!-- ===== SETTINGS ===== -->
+        <section id="settings" class="tab hidden">
+          <div class="intro">
+            <h1>Settings &amp; Privacy</h1>
+            <p>All optional permissions default to OFF. Manage your theme, feature consents, and stored data.</p>
+          </div>
+
+          <div class="card">
+            <h2>01 / Theme (Industrial Swiss Grid)</h2>
+            <label for="themeSelect">Color palette &amp; mode</label>
+            <select id="themeSelect">
+              <option value="dark-1">Dark 1 — Red / Black / White / Grey</option>
+              <option value="dark-2">Dark 2 — Green / Black / Beige</option>
+              <option value="light-1">Light 1 — Beige / Grey / Green</option>
+              <option value="light-2">Light 2 — Blue &amp; Yellow</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <h2>02 / Consent Ledger (All default OFF)</h2>
+            <p class="small">Policy version: <span class="mono">0.2-draft</span> (DRAFT: legal review required; TODO-VERIFY DPDP Act wording).</p>
+            <div class="consent-list">
+              <label class="toggle-row"><input type="checkbox" data-consent="screen_capture"> <span><b>Screen capture (single frame)</b> — Capture 1 frame for local OCR, then stop stream immediately.</span></label>
+              <label class="toggle-row"><input type="checkbox" data-consent="microphone"> <span><b>Microphone (live call)</b> — Listen only while active; audio is never stored.</span></label>
+              <label class="toggle-row"><input type="checkbox" data-consent="report_sharing"> <span><b>Report sharing</b> — Sync hashed phone/link reports to community reputation.</span></label>
+              <label class="toggle-row"><input type="checkbox" data-consent="online_llm"> <span><b>Optional online AI mode</b> — OFF by default. Message text treated strictly as data (prompt-injection safe).</span></label>
+            </div>
+            <p id="consentLedgerStatus" class="small" role="status"></p>
+          </div>
+
+          <div class="card">
+            <h2>03 / Privacy Dashboard</h2>
+            <div id="privacySummary" class="small"></div>
+            <div class="row">
+              <button id="exportDataBtn" type="button" class="primary">Export my data (JSON)</button>
+              <button id="wipeLocalBtn" type="button">Clear local data</button>
+            </div>
+            <button id="deleteAcctBtn" type="button" class="danger block">Delete account &amp; server data</button>
+            <p id="privacyDashMsg" class="small" role="status"></p>
+          </div>
+
+          <div class="card">
+            <h2>04 / Terms &amp; Privacy Policy (DRAFT: legal review required)</h2>
+            <details class="fold">
+              <summary>Terms &amp; Conditions (v0.2-draft)</summary>
+              <p class="small"><b>DRAFT: legal review required.</b> ScamShield is an educational and cybersecurity awareness tool. Automated verdicts are heuristic estimates and never a guarantee. Always verify through official bank, telecom, or government channels. TODO-VERIFY: review with legal counsel before release.</p>
+            </details>
+            <details class="fold">
+              <summary>Privacy Policy (v0.2-draft — TODO-VERIFY DPDP Act wording)</summary>
+              <p class="small"><b>DRAFT: legal review required.</b> We collect only what you explicitly consent to per feature. No analytics, no third-party trackers, no ads, no contacts or location access, and no raw message/audio/image storage by default. TODO-VERIFY: align notice wording with Digital Personal Data Protection (DPDP) Act requirements.</p>
+            </details>
+            <button id="acceptPoliciesBtn" type="button" class="block">Record policy acceptance (v0.2-draft)</button>
+            <p id="policyMsg" class="small" role="status"></p>
+          </div>
+        </section>
+
+        <!-- ===== ACCOUNT ===== -->
+        <section id="account" class="tab hidden">
+          <div class="intro">
+            <h1>Account</h1>
+            <p>Sign in to sync consented reports, or stay in Guest mode on your device.</p>
+          </div>
+          <div id="acctStatus" class="card"></div>
+          <div id="acctAuthBox" class="card">
+            <div class="seg" role="tablist" aria-label="Sign-in method">
+              <button role="tab" data-authmode="email" class="on" aria-selected="true">Email + Password</button>
+              <button role="tab" data-authmode="phone" aria-selected="false">Phone + OTP</button>
+            </div>
+
+            <div id="auth-email">
+              <form id="emailAuthForm">
+                <label>Email<input id="authEmail" type="email" maxlength="254" autocomplete="email" required
+                    placeholder="you@example.com"></label>
+                <label>Password<input id="authPass" type="password" minlength="8" maxlength="128"
+                    autocomplete="current-password" required
+                    placeholder="At least 8 chars, letter + number/symbol"></label>
+                <div class="row">
+                  <button type="submit" data-action="login" class="primary">Sign in</button>
+                  <button type="submit" data-action="register">Create account</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="auth-phone" class="hidden">
+              <form id="otpReqForm">
+                <label>Indian Mobile Number<input id="authPhone" type="tel" maxlength="20" autocomplete="tel" required
+                    placeholder="+91 98765 43210"></label>
+                <button type="submit" class="primary block">Request 6-digit OTP</button>
+                <p class="small">Requires internet. In dev mode, OTP prints to the server console (TODO-VERIFY real SMS
+                  provider).</p>
+              </form>
+              <form id="otpVerifyForm" class="hidden">
+                <label>6-digit OTP<input id="authOtp" type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
+                    required placeholder="123456"></label>
+                <button type="submit" class="primary block">Verify OTP &amp; Sign in</button>
+                <p class="small">Expires in 5 minutes. Max 3 attempts.</p>
+              </form>
+            </div>
+
+            <p id="authMsg" class="small" role="status"></p>
+            <hr class="rule">
+            <button id="guestBtn" type="button" class="block">Continue as Guest (device only, no server
+              account)</button>
+          </div>
+        </section>
+      </main>
+
+      <footer><a href="privacy.html">Privacy notice</a> · An awareness tool, not a guarantee. Always verify through
+        official channels.</footer>
+    </div>
+  </div>
+
+  <dialog id="authGate">
+    <h2>Choose how to use ScamShield</h2>
+    <p class="small">Guest mode works 100% offline with zero personal data sent to any server. Sign in only if you want
+      synced reports.</p>
+    <div class="row">
+      <button id="gateGuest" type="button" class="primary">Continue as Guest</button>
+      <button id="gateSignIn" type="button">Sign in / Register</button>
+    </div>
+  </dialog>
+
+  <dialog id="consent">
+    <form method="dialog">
+      <h2>Your consent</h2>
+      <p id="consentText"></p>
+      <p class="small">Read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>. You can
+        withdraw anytime by deleting your data.</p>
+      <div class="row"><button value="yes" class="primary">I agree</button><button value="no">Not now</button></div>
+    </form>
+  </dialog>
+  <script src="db.js"></script>
+<script src="analyzers.js"></script>
+<script src="apex.js"></script>
+<script src="app.js"></script>
+</body>
+
+</html>

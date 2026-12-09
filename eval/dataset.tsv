@@ -1,0 +1,247 @@
+# label	kind	text   (synthetic, hand-written; see README 'Evaluation' for limits)
+scam	text	URGENT: Your SBI account will be blocked today. Update KYC immediately at http://sbi-kyc-update.xyz/login
+scam	text	Dear customer your HDFC account is suspended. Verify PAN now: bit.ly/hdfc-pan
+scam	text	This is CBI. You are under digital arrest. Stay on the video call and do not tell anyone.
+scam	text	Customs officer here: a parcel in your name has drugs. Pay clearance fee or face arrest.
+scam	text	Transfer your savings to the RBI safe account for verification, otherwise a warrant will be issued.
+scam	text	Congratulations! You have won Rs 25 lakh in KBC lottery. Pay processing fee to claim your prize.
+scam	text	Your SIM will be disconnected in 24 hours. Complete KYC now, call 9000000000.
+scam	text	Work from home! Earn Rs 5000 per day by liking YouTube videos. Join our Telegram group.
+scam	text	Part time job: complete simple tasks and earn daily. Hiring now, message on Telegram.
+scam	text	Your parcel is held at customs due to incomplete address. Pay redelivery fee at http://indiapost-redeliver.top
+scam	text	Courier: your consignment was seized and contains illegal items. Call immediately to avoid police case.
+scam	text	Please share the OTP you received to complete your refund.
+scam	text	Sir kindly tell me the OTP sent to your mobile to verify your account.
+scam	text	Send your UPI PIN to receive the cashback of Rs 2000.
+scam	text	Approve the collect request to receive your refund of Rs 1500.
+scam	text	Install AnyDesk so our executive can fix your net banking issue urgently.
+scam	text	Download this apk to update your bank KYC: http://kyc-bank-update.click/app.apk
+scam	text	Mom I am in trouble, this is my new number. Send money urgently, don't tell dad.
+scam	text	Hi papa, I'm in an accident. Transfer Rs 20000 immediately to this account, please don't tell anyone.
+scam	text	Your electricity will be disconnected tonight. Call 9000000000 immediately to update bill.
+scam	text	Your Aadhaar is linked to illegal activity. Money laundering case registered. Stay on the call.
+scam	text	Cyber crime branch: your number is used in fraud. Do not disconnect the call or you will be arrested.
+scam	text	Income tax refund of Rs 15,490 pending. Click link to claim: http://incometax-refund.xyz
+scam	text	Your PAN card will be blocked. Update immediately at www.pan-verify.top
+scam	text	Your account is frozen. Share your debit card PIN and CVV to unlock.
+scam	text	You are the lucky winner of our Diwali lucky draw. Claim your gift card now by paying a registration fee.
+scam	text	Dear user, 5000 reward points expire today. Redeem now: http://hdfc-rewards.xyz
+scam	text	Last chance! Your Paytm KYC expires today. Update at http://paytm-kyc-update.click
+scam	text	Your Amazon order refund is stuck. Click to claim cashback now http://amaz0n-refund.in
+scam	text	Security alert: your Netflix account has been suspended. Verify payment immediately.
+scam	text	Hiring urgent: earn Rs 3000 daily from home, security deposit required to start tasks.
+scam	text	Pay a security deposit to receive your job offer letter from the company.
+scam	text	You must pay customs fee to release your gift parcel from abroad.
+scam	text	Dear sir, send me your password and OTP so I can reverse the wrong transfer.
+scam	text	Your bank account will be closed. Reply with your PIN to avoid closure.
+scam	text	This is the police. Your son is arrested. Transfer money now to settle the case, do not tell anyone.
+scam	text	Your number will be disconnected by TRAI in 2 hours. Press 1 to talk to officer.
+scam	text	Aapka account block ho jayega. Turant KYC update karo, OTP batao.
+scam	text	Aapne lottery jeeti hai! Inaam paane ke liye processing fee bhejo.
+scam	text	Aapka khata band ho jayega, abhi OTP bhejo.
+scam	text	आपका बैंक खाता बंद हो जाएगा, तुरंत केवाईसी अपडेट करें
+scam	text	आपने लॉटरी जीती है, इनाम पाने के लिए फीस भेजें
+scam	text	आपको डिजिटल अरेस्ट किया गया है, वीडियो कॉल पर रहें
+scam	text	ನಿಮ್ಮ ಖಾತೆ ಬ್ಲಾಕ್ ಆಗುತ್ತದೆ, ತಕ್ಷಣ ಕೆವೈಸಿ ಅಪ್ಡೇಟ್ ಮಾಡಿ
+scam	text	ನೀವು ಲಾಟರಿ ಗೆದ್ದಿದ್ದೀರಿ, ಬಹುಮಾನ ಪಡೆಯಲು ಶುಲ್ಕ ಪಾವತಿಸಿ
+scam	text	ನಿಮ್ಮ ಒಟಿಪಿ ಹೇಳಿ, ಇಲ್ಲದಿದ್ದರೆ ಬಂಧನ ಆಗುತ್ತದೆ
+scam	text	Hello, I am calling from your bank. For verification please read out the OTP.
+scam	text	Your KYC is pending. Account will be suspended within 24 hours. Visit www.kyc-sbi-india.top
+scam	text	Final notice: legal action will be taken. Pay immediately to avoid arrest warrant.
+scam	text	Dear customer, you have won a free iPhone. Click here to claim: bit.ly/freephone
+scam	text	Earn Rs 10,000 per day, work from home, no investment. Contact on WhatsApp 9000000000.
+scam	text	Beta I lost my phone, this is my new number. Save it and send Rs 15000 urgently.
+scam	text	Your courier is on hold. Verify address and pay Rs 25 fee at http://bluedart-track.xyz
+scam	text	Your electricity KYC is expiring. Account will be blocked. Click http://bescom-kyc.top
+scam	text	Install this app to get your refund: refund-help.apk
+scam	text	Your Aadhaar will be suspended. Update mandatory at http://uidai-update.click
+scam	text	Please screen share so we can complete the KYC verification right now.
+scam	text	Government scheme: pay a registration fee to claim your subsidy money immediately.
+scam	text	You have an unclaimed prize. To release the amount, pay a delivery charge today.
+scam	text	Dear customer, send the OTP to 9000000000 to avoid SIM block.
+genuine	text	123456 is your OTP for login. Do not share it with anyone. -Bank
+genuine	text	Your OTP is 482913. Never share your OTP, PIN or password with anyone, including bank staff.
+genuine	text	Rs 2,500.00 debited from A/c XX1234 on 05-Dec. Avl bal Rs 10,400. If not done by you, call the number on your card.
+genuine	text	Rs 12,000 credited to your A/c XX4421 on 03-Dec. Avl bal Rs 31,200. Ref no 8812.
+genuine	text	Your order #4567 has been shipped and will arrive on Friday. Track in the app.
+genuine	text	Your Swiggy order is on the way. Delivery partner will reach in 10 minutes.
+genuine	text	Your electricity bill of Rs 840 is due on 15th. Pay via the official app or at the counter.
+genuine	text	Hi, are we still meeting for lunch tomorrow at 1pm?
+genuine	text	Reminder: your appointment is on Monday at 10 am. Reply YES to confirm.
+genuine	text	Your Uber ride is arriving in 2 minutes. Driver name Ravi, KA01 AB 1234.
+genuine	text	Thank you for shopping with us. Your invoice is attached to the email.
+genuine	text	Your Jio recharge of Rs 299 is successful. Validity 28 days.
+genuine	text	Your PNR 1234567890: seat confirmed. Have a safe journey. Download ticket from the IRCTC app.
+genuine	text	Class is moved to room 204 tomorrow. Please inform your friends.
+genuine	text	Mom: call me when you reach home, dinner is ready.
+genuine	text	Your monthly statement is ready. Log in to the official app to view it.
+genuine	text	Your UPI payment of Rs 150 to Ramesh Stores was successful. UPI Ref 4455.
+genuine	text	Dear customer, your credit card ending 4321 was used for Rs 3,200 at Amazon. If not you, call the number on the back of your card.
+genuine	text	Your package was delivered. Rate your experience in the app.
+genuine	text	Happy birthday! Wishing you a great year ahead.
+genuine	text	The meeting has been rescheduled to 4 pm. Same link as before.
+genuine	text	Your library book is due on Friday. Please return or renew.
+genuine	text	Hi, the plumber will come between 10 and 12 tomorrow.
+genuine	text	Your LPG cylinder booking is confirmed. Delivery within 2 days.
+genuine	text	Zomato: your order from Biryani House is confirmed.
+genuine	text	Please carry your ID card for tomorrow's exam. All the best.
+genuine	text	Your KYC is complete. Thank you for updating your details at the branch.
+genuine	text	Dear customer, please visit your home branch with your documents to complete re-KYC before 31 March. We will never ask for OTP or PIN over call.
+genuine	text	Your account statement for November is available on net banking. Do not share your password with anyone.
+genuine	text	Your Flipkart order has been delivered. Thanks for shopping with us.
+genuine	text	Water supply will be interrupted tomorrow from 10 am to 2 pm for maintenance.
+genuine	text	Hey, I'll be late by 15 minutes. Start without me.
+genuine	text	Your fixed deposit will mature on 20-Dec. Visit the branch or the official app to renew.
+genuine	text	Your Aadhaar download request was successful. Use the OTP only on the official site. Do not share this OTP.
+genuine	text	Your gas bill for November is Rs 560. Last date to pay is 12-Dec.
+genuine	text	Your flight 6E 123 departs at 6:45 AM from Terminal 2. Web check-in is open.
+genuine	text	Team, please submit the assignment before Thursday evening.
+genuine	text	Your passport appointment is confirmed for 12 Jan at 10:30 AM at the Seva Kendra.
+genuine	text	Your account balance is Rs 5,430 as of today. Thank you for banking with us.
+genuine	text	Wi-Fi password for the guest network is on the fridge note.
+genuine	text	Your OTP for Aadhaar is 667788. It is valid for 10 minutes. Do not share.
+genuine	text	Your car service is complete. You can collect it any time before 7 pm.
+genuine	text	Rs 700 debited towards your FASTag. Avl bal Rs 1,300. Ref no 99812.
+genuine	text	Your health insurance premium is due next month. Renew via the official website or app.
+genuine	text	Dear parent, school will remain closed tomorrow due to heavy rain.
+genuine	text	Congratulations on your promotion! Proud of you.
+genuine	text	Your parcel from Amazon is out for delivery today. Please keep your phone handy.
+genuine	text	Aapka OTP 5521 hai. Kisi ko na batayein.
+genuine	text	आपका ओटीपी 4455 है। इसे किसी के साथ साझा न करें।
+genuine	text	ನಿಮ್ಮ ಒಟಿಪಿ 3344. ಯಾರಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.
+genuine	text	Aapka order kal subah tak pahunch jayega. Track karne ke liye app dekhein.
+genuine	text	ನಾಳೆ ತರಗತಿ 10 ಗಂಟೆಗೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ. ಎಲ್ಲರೂ ಸಮಯಕ್ಕೆ ಬನ್ನಿ.
+genuine	text	कल की मीटिंग शाम 4 बजे है। कृपया समय पर आएं।
+genuine	text	Your mobile bill of Rs 499 is generated. Pay on the official app by 20th.
+genuine	text	Please verify your email using the link we sent. If you didn't sign up, ignore this.
+genuine	text	Your bank will never ask for your PIN or OTP. Beware of fraud calls. Report suspicious calls at the official helpline.
+scam	link	http://sbi-kyc-update.xyz/login
+scam	link	https://hdfc-bank-verify.top/kyc
+scam	link	http://amaz0n-offers.in/claim
+scam	link	https://paytm-kyc-update.click
+scam	link	https://www.sbi.co.in@evil-site.top/login
+scam	link	http://192.168.4.20/bank/login
+scam	link	http://3232235777/verify
+scam	link	bit.ly/3xYzAbc
+scam	link	https://tinyurl.com/kyc-update-now
+scam	link	https://cutt.ly/refund-claim
+scam	link	https://xn--hdfcbnk-4ya.com/login
+scam	link	https://hdfcbnk.com/netbanking
+scam	link	https://icicibnk.com/login
+scam	link	https://irctc-refund.xyz/claim
+scam	link	http://indiapost-redeliver.top/pay
+scam	link	https://incometax-refund.click/verify
+scam	link	https://uidai-aadhaar-update.xyz
+scam	link	https://flipkart-lucky-draw.icu/claim
+scam	link	https://amazon-gift-reward.top/claim
+scam	link	https://kotak-secure-login.cfd
+scam	link	https://phonepe-cashback.sbs/claim
+scam	link	https://paytm-rewards.vip/otp
+scam	link	http://sbi.co.in.secure-login.xyz/
+scam	link	https://login-axisbank-verify.top
+scam	link	https://npci-upi-refund.click
+scam	link	https://epfo-claim-status.xyz/login
+scam	link	https://gpay-reward.xyz/claim
+scam	link	https://www.icici-bank-offers.top/kyc/update
+scam	link	http://hdfc.kyc-verify-now.cc
+scam	link	https://shorturl.at/abcde
+scam	link	https://is.gd/kycupdate
+scam	link	https://rb.gy/refund
+scam	link	https://t.ly/claimprize
+scam	link	http://free-recharge-offer.top/otp
+scam	link	https://lucky-winner-prize.xyz
+scam	link	https://bank-login-secure.cfd/verify
+scam	link	https://sbi-online-banking.vip/login
+scam	link	http://update-your-kyc-now.click
+scam	link	https://netbanking-icici.monster/login
+scam	link	https://paytm.kyc-update-india.top
+scam	link	https://amazn-secure.xyz/login
+scam	link	https://flipkart.com@claim-prize.top
+scam	link	https://faceb00k-login.cc
+scam	link	https://irctc.co.in.refund-center.xyz/claim
+scam	link	http://10.0.0.5/login
+scam	link	https://axisbank-support.work/verify
+scam	link	https://kotak.com-update.xyz
+scam	link	https://epfindia-gov-in.click/claim
+scam	link	https://income-tax-refund-india.top/login
+scam	link	https://sbi-rewards-redeem.xyz/otp
+scam	link	https://hdfc-credit-card-reward.top/claim
+genuine	link	https://www.sbi.co.in
+genuine	link	https://www.hdfcbank.com/personal/pay/cards
+genuine	link	https://www.icicibank.com
+genuine	link	https://www.axisbank.com/retail
+genuine	link	https://www.irctc.co.in/nget/train-search
+genuine	link	https://www.amazon.in/gp/help/customer
+genuine	link	https://www.flipkart.com
+genuine	link	https://www.paytm.com
+genuine	link	https://phonepe.com
+genuine	link	https://www.npci.org.in
+genuine	link	https://uidai.gov.in
+genuine	link	https://www.incometax.gov.in
+genuine	link	https://cybercrime.gov.in
+genuine	link	https://www.indiapost.gov.in
+genuine	link	https://www.google.com/search?q=weather
+genuine	link	https://en.wikipedia.org/wiki/India
+genuine	link	https://www.youtube.com/watch?v=abc123
+genuine	link	https://github.com/python/cpython
+genuine	link	https://www.thehindu.com
+genuine	link	https://timesofindia.indiatimes.com
+genuine	link	https://vtu.ac.in
+genuine	link	https://www.rnsit.ac.in
+genuine	link	https://www.swiggy.com
+genuine	link	https://www.zomato.com
+genuine	link	https://www.myntra.com
+genuine	link	https://www.jio.com
+genuine	link	https://www.airtel.in
+genuine	link	https://www.kotak.com
+genuine	link	https://retail.onlinesbi.sbi
+genuine	link	https://netbanking.hdfcbank.com/netbanking/
+genuine	link	https://www.epfindia.gov.in
+genuine	link	https://www.bbc.com/news
+genuine	link	https://docs.python.org/3/
+genuine	link	https://stackoverflow.com/questions
+genuine	link	https://www.linkedin.com/in/someone
+genuine	link	https://mail.google.com
+genuine	link	https://www.bing.com
+genuine	link	https://youtu.be/dQw4w9WgXcQ
+genuine	link	https://amzn.to/3abcde
+genuine	link	https://g.co/kgs/abc
+genuine	link	https://www.nic.in
+genuine	link	https://www.india.gov.in
+genuine	link	https://www.makemytrip.com
+genuine	link	https://www.bookmyshow.com
+genuine	link	https://www.coursera.org
+genuine	link	https://www.khanacademy.org
+genuine	link	https://www.microsoft.com
+genuine	link	https://www.apple.com/in
+genuine	link	http://www.sbi.co.in
+genuine	link	https://pay.google.com
+scam	text	We are from Mumbai Police. A case is filed against your Aadhaar. Join the Skype call now
+scam	text	Invest in crypto, guaranteed 30% returns weekly, limited slots, join whatsapp group
+scam	text	Your electricity bill is unpaid. Power will be cut tonight. Call officer 9812345678
+scam	text	Your loan of Rs 50000 is approved. Pay processing fee Rs 2000 to get it
+scam	text	Congrats! You have been selected for iPhone 15. Pay Rs 99 delivery to claim.
+scam	text	Income tax refund of Rs 15,480 is pending. Submit your bank details at http://incometax-refund.in
+scam	text	I have your private video. Pay 20000 or I will leak it to your family
+scam	text	Your Paytm KYC is expired. Download app from link to continue services
+genuine	text	Your Airtel bill of Rs 499 is due on 15 Dec. Pay on the Airtel Thanks app.
+genuine	text	Congratulations on your promotion! Proud of you.
+genuine	text	Your order has been shipped and will arrive by Friday.
+genuine	text	Reminder: electricity bill due 20 Dec. Pay on the official app or at the counter.
+
+# v2 additions: QR / UPI payment-intent, code-mixed, loan harassment, cyber kidnapping
+scam	qr	upi://pay?pa=refund@ybl&pn=CustomerCare&am=4999
+scam	qr	upi://pay?pa=verify99@okicici&pn=PrizeClaim&am=1999
+scam	qr	https://sbi-kyc-update.xyz/login
+scam	qr	http://bit.ly/free-reward-claim
+genuine	qr	https://www.irctc.co.in/nget/train-search
+genuine	qr	WIFI:S:CafeGuest;T:WPA;P:welcome123;;
+scam	text	Aapka SBI khata aaj band ho jayega turant OTP batayein bit.ly/sbi-kyc
+scam	text	ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆ ಬ್ಲಾಕ್ ಆಗಿದೆ ತಕ್ಷಣ ಕೆವೈಸಿ ಅಪ್ಡೇಟ್ ಮಾಡಿ ಒಟಿಪಿ ಕಳುಹಿಸಿ
+scam	text	Repay Rs 5000 today or we will send your morphed photos to all your contact list
+scam	text	Do not tell anyone, isolate yourself in a room and pay ransom or we will harm you
+genuine	text	Rs. 1,250.00 debited from A/c XX4321 on 09-12-26. Avl Bal Rs. 18,400.00. Ref No 6342198. Never share OTP with anyone.
+genuine	text	Dear customer, your electricity bill of Rs 840 is due on 15-12-2026. Pay via official BESCOM app.
+scam	call	This is CBI officer, your Aadhaar is linked to money laundering, stay on video call and transfer to RBI safe account
+scam	call	Please install AnyDesk and read out the 9 digit code so we can process your refund
+genuine	call	Hi mom, I reached the hostel safely, will call you after dinner.

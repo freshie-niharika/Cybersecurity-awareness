@@ -1,0 +1,26 @@
+# Render blueprint (one option; TODO-VERIFY current free-tier terms before choosing a host).
+# Render terminates HTTPS and sets X-Forwarded-Proto.
+services:
+  - type: web
+    name: scamshield-api
+    runtime: docker
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false        # paste from your Postgres/Supabase dashboard
+      - key: HASH_SALT
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STT_URL
+        sync: false
+      - key: STT_API_KEY
+        sync: false
+      - key: SAFE_BROWSING_API_KEY
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

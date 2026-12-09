@@ -1,0 +1,401 @@
+{
+  "_note": "Educational content preserving exact user-provided wording. TODO-VERIFY: review Hindi/Kannada translations and expert wording before release.",
+  "categories": [
+    {
+      "id": "phishing_social_engineering",
+      "number": "01",
+      "title": {
+        "en": "1. Phishing & Social Engineering",
+        "hi": "1. फ़िशिंग और सोशल इंजीनियरिंग (TODO-VERIFY)",
+        "kn": "1. ಫಿಶಿಂಗ್ ಮತ್ತು ಸೋಶಿಯಲ್ ಎಂಜಿನಿಯರಿಂಗ್ (TODO-VERIFY)"
+      },
+      "entries": [
+        {
+          "id": "email_phishing",
+          "name": "Email Phishing & Spear Phishing",
+          "what_it_is": "Broad or targeted deceptive emails impersonating trusted organizations to steal login credentials or financial details.",
+          "how_it_works": "Attackers spoof sender display names or use lookalike domains to push you to a fake login or payment page.",
+          "red_flags": ["Urgent account suspension or password reset claims", "Sender domain differs slightly from the official domain", "Links pointing to unfamiliar or shortened URLs"],
+          "what_to_do": ["Open the official website or app directly instead of clicking email links", "Check the full sender address, not just the display name", "Enable two-factor authentication on email and banking accounts"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Link and Message analyzers (domain lookalikes, urgency, credential-request cues)."
+        },
+        {
+          "id": "smishing",
+          "name": "Smishing (SMS/WhatsApp Phishing)",
+          "what_it_is": "Fraudulent text messages with malicious links posing as banks, delivery services, or government agencies.",
+          "how_it_works": "Messages create urgency around a blocked account, pending parcel, or reward to make you tap a link or install an app.",
+          "red_flags": ["Shortened links or odd TLDs (.xyz, .top, .click)", "Claims of immediate account block or customs hold", "Sent from personal 10-digit numbers instead of official headers"],
+          "what_to_do": ["Never tap links in unexpected SMS or WhatsApp messages", "Verify directly in your bank or courier app", "Check suspicious messages in ScamShield Check > Message"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Message and Link analyzers."
+        },
+        {
+          "id": "vishing",
+          "name": "Vishing (Voice Phishing)",
+          "what_it_is": "Phone calls using social engineering or spoofed caller IDs to create panic and extract OTPs, PINs, or card numbers.",
+          "how_it_works": "Callers pose as bank staff, support, or officials and rush you into reading out an OTP or card details.",
+          "red_flags": ["Asks for OTP, PIN, or CVV to 'cancel' or 'reverse' a transaction", "Creates artificial panic or time pressure", "Refuses to let you call back on the official helpline"],
+          "what_to_do": ["Hang up immediately", "Call the official number printed on the back of your bank card", "Never share OTPs, PINs, or CVV with anyone"],
+          "detection_status": "Partial",
+          "detection_note": "Partial via consented Live Call transcript scoring and OTP-language detection; cannot verify caller identity."
+        },
+        {
+          "id": "quishing",
+          "name": "Quishing (QR Code Phishing)",
+          "what_it_is": "Fake QR codes sent digitally or pasted over legitimate ones that direct users to malicious sites or trigger outgoing payments.",
+          "how_it_works": "Scammers send a UPI payment QR claiming you will receive money, or paste a sticker over a merchant's QR code.",
+          "red_flags": ["Anyone asking you to scan a QR code to RECEIVE money", "Sticker pasted loosely over an existing QR standee", "QR opens a shortened or unfamiliar URL"],
+          "what_to_do": ["Remember: scanning a QR code is only for PAYING, never for receiving", "Decode unknown QR images in ScamShield Check > Screenshot/QR before opening", "Check the payee name in your UPI app before entering PIN"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via in-browser QR decode + Link/UPI payment-intent analyzer."
+        },
+        {
+          "id": "search_customer_care",
+          "name": "Search Engine & Customer Care Fraud",
+          "what_it_is": "Fake helplines and sponsored search ads for banks, airlines, or apps designed to intercept users looking for support.",
+          "how_it_works": "Fraudsters buy ads or edit map listings with fake helpline numbers; when you call, they ask for remote access or UPI PIN.",
+          "red_flags": ["Customer care number found only in a sponsored ad or comment", "Support agent asks you to install AnyDesk/TeamViewer", "Agent asks for a 'verification' payment or OTP"],
+          "what_to_do": ["Use only customer care numbers inside the official app or official website", "Never install remote-access apps for support", "Verify URLs in ScamShield Check > Link"],
+          "detection_status": "Partial",
+          "detection_note": "Partial: Link analyzer flags fake support domains; Number checker uses format & community reputation only (TODO-VERIFY)."
+        },
+        {
+          "id": "kyc_utility",
+          "name": "KYC & Utility Disconnection Scams",
+          "what_it_is": "Urgent warnings claiming your bank account, SIM card, FASTag, or electricity will be cut off unless you click a link or call a fake agent.",
+          "how_it_works": "Messages threaten disconnection tonight to force panic-driven clicks, APK installs, or calls to fake agents.",
+          "red_flags": ["Threat of electricity/SIM/bank disconnection within hours", "Asks to update KYC via a link or WhatsApp number", "Requests remote access or small 'bill update' payment"],
+          "what_to_do": ["Check your electricity, telecom, or bank status only in their official app", "Ignore disconnection threats sent from personal numbers", "Use ScamShield Check > Message to inspect the text"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Message and Link analyzers."
+        }
+      ]
+    },
+    {
+      "id": "impersonation_extortion",
+      "number": "02",
+      "title": {
+        "en": "2. Impersonation & Extortion",
+        "hi": "2. प्रतिरूपण और जबरन वसूली (TODO-VERIFY)",
+        "kn": "2. ಸೋಗು ಹಾಕುವಿಕೆ ಮತ್ತು ಸುಲಿಗೆ (TODO-VERIFY)"
+      },
+      "entries": [
+        {
+          "id": "digital_arrest",
+          "name": "Digital Arrest Scams",
+          "what_it_is": "Fraudsters pose as police, CBI, ED, or customs officials on video calls, using fake uniforms and forged warrants to intimidate victims into transferring money to avoid arrest.",
+          "how_it_works": "Scammers keep victims isolated on Skype/WhatsApp video calls for hours and demand transfers to 'RBI verification' or 'safe' accounts.",
+          "red_flags": ["Claims you are under 'digital arrest' (no such legal process exists)", "Orders you not to disconnect or tell family", "Demands money transfer to clear your name"],
+          "what_to_do": ["Hang up immediately—real agencies never arrest or interrogate over video calls", "Tell a family member right away", "Call 1930 or 112 if threatened"],
+          "detection_status": "Partial",
+          "detection_note": "Partial via consented Live Call transcript scoring and Message analyzer."
+        },
+        {
+          "id": "courier_parcel",
+          "name": "Courier & Parcel Scams",
+          "what_it_is": "Calls claiming a package in your name contains illegal contraband, serving as a pretext to demand \"clearance fees\" or escalate into a digital arrest scam.",
+          "how_it_works": "An automated IVR or caller claims a parcel with your Aadhaar has drugs/passports, then transfers you to a fake 'police/customs' officer.",
+          "red_flags": ["Parcel you never sent or ordered is 'seized at customs'", "Demands a clearance fee or transfers to 'cyber police'", "Asks for Aadhaar or bank balance details"],
+          "what_to_do": ["Hang up and track any real orders only in the courier's official app", "Never pay customs/clearance fees via personal UPI or links", "Report the number"],
+          "detection_status": "Partial",
+          "detection_note": "Partial via Message and consented Live Call transcript scoring."
+        },
+        {
+          "id": "sextortion",
+          "name": "Sextortion",
+          "what_it_is": "Scammers record explicit video calls (often using pre-recorded loops) or threaten to leak fabricated intimate images unless a ransom is paid.",
+          "how_it_works": "Unknown accounts initiate video calls or use morphed photos, then threaten to send clips to your contacts unless you pay repeatedly.",
+          "red_flags": ["Sudden video call from an unknown account", "Threats to share morphed or recorded media with contacts", "Repeated demands for money to 'delete' files"],
+          "what_to_do": ["Do NOT pay—paying leads to more demands", "Block the account, lock down social media privacy, and preserve screenshots", "Report on cybercrime.gov.in or call 1930"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: education, evidence preservation, and Respond playbook."
+        },
+        {
+          "id": "voice_cloning",
+          "name": "AI Voice Cloning & Deepfake Scams",
+          "what_it_is": "Criminals mimic the voice or video likeness of a family member, friend, or executive to request emergency transfers.",
+          "how_it_works": "Short audio/video clips from social media are used to clone a loved one's voice claiming an accident, arrest, or urgent need.",
+          "red_flags": ["Urgent money request from an unknown number sounding like family", "Insists on secrecy or immediate transfer", "Excuses odd tone with 'bad network'"],
+          "what_to_do": ["Hang up and call the family member on their saved number", "Use a pre-agreed family safe word", "Never rely on voice alone for emergency transfers"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: ScamShield does NOT claim AI voice-clone detection. Use a family safe word."
+        },
+        {
+          "id": "tech_support",
+          "name": "Tech Support & Remote Access Scams",
+          "what_it_is": "Fake virus pop-ups or callers persuade you to install screen-sharing apps (like AnyDesk or TeamViewer) so they can control your device and drain accounts.",
+          "how_it_works": "Once you install AnyDesk, TeamViewer, or RustDesk and share the code, attackers view your screen, read OTPs, and initiate transfers.",
+          "red_flags": ["Full-screen browser warning claiming your device is hacked", "Caller asks you to install AnyDesk, TeamViewer, or QuickSupport", "Asks you to log into netbanking while screen-sharing"],
+          "what_to_do": ["Close the browser tab (force-quit if needed) and never call pop-up numbers", "Uninstall any remote-access app you were told to install", "Disconnect internet and contact your bank if you shared screen access"],
+          "detection_status": "Partial",
+          "detection_note": "Partial via Message and consented Live Call cues (AnyDesk/TeamViewer/remote-access mentions)."
+        },
+        {
+          "id": "cyber_kidnapping",
+          "name": "Cyber Kidnapping",
+          "what_it_is": "Virtual extortion where scammers isolate a victim via video call and simultaneously demand ransom from their family by staging a fake abduction.",
+          "how_it_works": "Scammers convince a student or traveler to go into a hotel/isolated room on video call ('for safety') while calling parents to demand ransom.",
+          "red_flags": ["Caller tells you to isolate yourself and turn off phone location", "Family receives ransom demand with staged photos/audio", "Refuses to let you speak directly to family"],
+          "what_to_do": ["Contact the person directly or through trusted local contacts/police", "Call 112 / 1930 immediately", "Use a family safe word"],
+          "detection_status": "Partial",
+          "detection_note": "Partial via consented Live Call isolation/ransom cues; verify with family directly."
+        }
+      ]
+    },
+    {
+      "id": "financial_banking_payment",
+      "number": "03",
+      "title": {
+        "en": "3. Financial, Banking & Payment Fraud",
+        "hi": "3. वित्तीय, बैंकिंग और भुगतान धोखाधड़ी (TODO-VERIFY)",
+        "kn": "3. ಹಣಕಾಸು, ಬ್ಯಾಂಕಿಂಗ್ ಮತ್ತು ಪಾವತಿ ವಂಚನೆ (TODO-VERIFY)"
+      },
+      "entries": [
+        {
+          "id": "upi_ewallet",
+          "name": "UPI & E-Wallet Fraud",
+          "what_it_is": "Tricking users into entering their UPI PIN via fake collect requests, \"scan-to-receive\" tricks, or counterfeit payment screenshots.",
+          "how_it_works": "Buyers or 'support' send a collect request or QR code claiming you will get paid, or show an edited payment-success screenshot.",
+          "red_flags": ["Collect request or QR code to 'receive' money", "Asks for UPI PIN when you are expecting a credit", "Only shows a screenshot instead of your bank app updating"],
+          "what_to_do": ["Never enter your UPI PIN to receive money", "Always verify incoming payments inside your own bank/UPI app", "Use ScamShield Check > Screenshot/QR to inspect UPI QR codes"],
+          "detection_status": "Partial",
+          "detection_note": "Detectable for UPI QR payment-intent; Partial for screenshots (verify-in-bank-app checklist, no fake-screenshot verdict)."
+        },
+        {
+          "id": "sim_swap",
+          "name": "SIM Swap Fraud",
+          "what_it_is": "Attackers convince a telecom provider to port your number to a new SIM, intercepting SMS OTPs to empty bank accounts.",
+          "how_it_works": "Using leaked personal info or social engineering, fraudsters issue a duplicate SIM, causing your phone to suddenly lose signal.",
+          "red_flags": ["Sudden 'No Service' / 'Emergency Calls Only' on your SIM for no reason", "Unexpected SMS about SIM replacement or porting", "Bank alerts you didn't trigger"],
+          "what_to_do": ["Call your telecom operator immediately if your SIM suddenly loses network", "Freeze bank accounts via official helpline / 1930", "Use app-based 2FA where available instead of SMS"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: monitor for sudden SIM signal loss and contact your telecom provider."
+        },
+        {
+          "id": "card_skimming",
+          "name": "Debit/Credit Card Fraud & Skimming",
+          "what_it_is": "Stealing card details via compromised websites, hidden ATM/POS skimmers, or fake reward-point redemption links.",
+          "how_it_works": "Physical skimmers copy magnetic stripes at ATMs/POS, or phishing links harvest card number, expiry, CVV, and OTP.",
+          "red_flags": ["Loose or bulky card slot at an ATM", "SMS offering expiring bank reward points via a link", "Caller asking for card number and CVV"],
+          "what_to_do": ["Inspect ATM card slots before inserting your card and cover the keypad", "Disable international/online card usage when not needed", "Never enter card details on links from SMS"],
+          "detection_status": "Partial",
+          "detection_note": "Detectable for fake reward-point links/messages; Awareness-only for physical ATM/POS skimming."
+        },
+        {
+          "id": "aeps_fraud",
+          "name": "AePS (Aadhaar Enabled Payment System) Fraud",
+          "what_it_is": "Cloning biometric fingerprint data from property registries or public records to withdraw money without an OTP.",
+          "how_it_works": "Attackers lift fingerprints from public documents and use AePS micro-ATMs to debit Aadhaar-linked bank accounts.",
+          "red_flags": ["Unexpected AePS debit alerts without using your fingerprint", "Recent property/registry documents with exposed fingerprints"],
+          "what_to_do": ["Lock your Aadhaar biometrics in the official mAadhaar app or uidai.gov.in", "Unlock biometrics only briefly when you need authentication", "Report unauthorized debits immediately to your bank and 1930"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: lock Aadhaar biometrics via official UIDAI/mAadhaar channels."
+        },
+        {
+          "id": "bec_invoice",
+          "name": "Business Email Compromise (BEC) & Invoice Fraud",
+          "what_it_is": "Compromising or spoofing corporate email accounts to redirect vendor payments or authorize fraudulent wire transfers.",
+          "how_it_works": "Attackers impersonate a CEO or vendor and send an urgent email updating bank account details for an invoice.",
+          "red_flags": ["Sudden change in vendor bank account details", "Urgent wire request from an executive bypassing normal approval", "Slightly altered lookalike email domain"],
+          "what_to_do": ["Verify any bank-detail change by calling the vendor on a known saved number", "Use multi-person approval for payment changes", "Check suspicious emails in ScamShield Check > Message"],
+          "detection_status": "Partial",
+          "detection_note": "Partial via Message and Link analyzers (urgency, lookalike domains); process verification required."
+        },
+        {
+          "id": "money_mule",
+          "name": "Money Mule Schemes",
+          "what_it_is": "Recruiting unsuspecting users (often through fake job ads) to receive and forward stolen funds through their bank accounts in exchange for a small commission.",
+          "how_it_works": "Scammers deposit fraud proceeds into your account and ask you to transfer or convert them to crypto, leaving you legally liable.",
+          "red_flags": ["'Payment processor' or 'easy commission' job using your personal bank account", "Asked to receive funds from strangers and forward them", "Asked to rent or hand over your bank account/UPI"],
+          "what_to_do": ["Never let anyone use your bank account or UPI to receive and forward money", "Refuse 'commission' transfer jobs", "If your account is frozen or involved, consult legal/cybercrime authorities"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: education and red-flag checklists."
+        }
+      ]
+    },
+    {
+      "id": "investment_job_loan",
+      "number": "04",
+      "title": {
+        "en": "4. Investment, Job & Loan Scams",
+        "hi": "4. निवेश, नौकरी और ऋण घोटाले (TODO-VERIFY)",
+        "kn": "4. ಹೂಡಿಕೆ, ಉದ್ಯೋಗ ಮತ್ತು ಸಾಲದ ವಂಚನೆಗಳು (TODO-VERIFY)"
+      },
+      "entries": [
+        {
+          "id": "fake_trading",
+          "name": "Fake Trading & Demat Scams",
+          "what_it_is": "Fraudulent stock market apps, WhatsApp/Telegram \"VIP\" tip groups, and fake IPO allotments that show fabricated profits before blocking withdrawals.",
+          "how_it_works": "Victims are added to 'institutional trading' groups, shown fake profits in a side-loaded app, and asked for 'tax/withdrawal fees' when cashing out.",
+          "red_flags": ["Added to WhatsApp/Telegram VIP stock tip groups", "Guaranteed returns or 'institutional IPO quota'", "Asked to pay a fee/tax before withdrawing profits"],
+          "what_to_do": ["Trade only with SEBI-registered brokers via official app stores", "Never pay upfront fees to unlock 'profits'", "Check trading links in ScamShield Check > Link"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Message (VIP tip groups, guaranteed returns) and Link analyzers."
+        },
+        {
+          "id": "crypto_rug_pull",
+          "name": "Cryptocurrency & Rug Pull Scams",
+          "what_it_is": "Fake crypto exchanges, fraudulent token launches, cloud-mining schemes, and \"pump-and-dump\" groups.",
+          "how_it_works": "Scammers promise high daily crypto yields or lure victims to clone exchanges where deposits cannot be withdrawn.",
+          "red_flags": ["Promises of guaranteed daily/weekly crypto returns", "Unknown exchange URLs shared on Telegram/WhatsApp", "Requests for wallet seed phrases"],
+          "what_to_do": ["Never share your wallet seed phrase or private keys", "Avoid guaranteed-return crypto schemes", "Inspect exchange URLs in ScamShield Check > Link"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Link and Message analyzers."
+        },
+        {
+          "id": "task_job",
+          "name": "Task-Based & Part-Time Job Scams",
+          "what_it_is": "Luring victims with small payouts for liking videos or reviewing hotels, then demanding large \"prepaid deposits\" to unlock higher-tier tasks.",
+          "how_it_works": "Initial small payouts build trust; once you deposit larger sums for 'merchant tasks', withdrawals are frozen and more deposits are demanded.",
+          "red_flags": ["High pay for liking YouTube/Instagram posts or rating hotels", "Moved to Telegram for 'prepaid tasks'", "Must deposit money to unlock your earnings"],
+          "what_to_do": ["Real jobs never require you to deposit money to earn wages", "Stop paying immediately—do not pay 'unlock' fees", "Report on cybercrime.gov.in and call 1930"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Message analyzer (deposit-for-tasks, Telegram job cues)."
+        },
+        {
+          "id": "fake_recruitment",
+          "name": "Fake Recruitment & Visa Scams",
+          "what_it_is": "Charging upfront fees for bogus job offers, background checks, or overseas work permits.",
+          "how_it_works": "Fraudsters send fake offer letters from major companies or foreign agencies and demand registration, interview, or visa processing fees.",
+          "red_flags": ["Job offer without a real interview", "Offer email from Gmail/free domain instead of company domain", "Upfront fee for laptop, training, or visa"],
+          "what_to_do": ["Verify job offers directly on the company's official careers portal", "Never pay upfront fees for a job or visa without official verification", "Check offer links/emails in ScamShield Check"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Message and Link analyzers."
+        },
+        {
+          "id": "loan_apps",
+          "name": "Predatory Instant Loan Apps",
+          "what_it_is": "Unauthorized apps that disburse small loans at exorbitant interest rates, steal contact lists, and harass victims with morphed photos even after repayment.",
+          "how_it_works": "Side-loaded APKs or unverified apps demand Contacts/Gallery permissions, then blackmail borrowers and their contacts.",
+          "red_flags": ["App asks for Contacts, Gallery, and SMS permissions for a loan", "7-day repayment window with huge deductions", "Not linked to an RBI-registered NBFC/bank"],
+          "what_to_do": ["Never install loan apps outside verified stores or without checking RBI-registered lender details", "Do not pay extortion demands; preserve threats and report to 1930 / cybercrime.gov.in", "Inform trusted contacts if harassed"],
+          "detection_status": "Partial",
+          "detection_note": "Partial via Message analyzer (loan harassment cues) and APK permission check (Phase 8)."
+        },
+        {
+          "id": "lottery_419",
+          "name": "Lottery, Prize & Inheritance Scams (419 Fraud)",
+          "what_it_is": "Claiming you won a sweepstakes or inherited unclaimed funds, requiring upfront \"tax\" or \"processing\" fees.",
+          "how_it_works": "Messages congratulate you on a huge prize or inheritance and ask for personal details plus an advance processing fee.",
+          "red_flags": ["Prize for a contest you never entered", "Upfront 'clearance', 'tax', or 'processing' fee", "Contacted from personal email or WhatsApp"],
+          "what_to_do": ["If you didn't enter, you didn't win", "Never pay a fee to receive a prize", "Block and report the sender"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Message analyzer."
+        }
+      ]
+    },
+    {
+      "id": "ecommerce_booking_relationship",
+      "number": "05",
+      "title": {
+        "en": "5. E-Commerce, Booking & Relationship Scams",
+        "hi": "5. ई-कॉमर्स, बुकिंग और रिलेशनशिप घोटाले (TODO-VERIFY)",
+        "kn": "5. ಇ-ಕಾಮರ್ಸ್, ಬುಕಿಂಗ್ ಮತ್ತು ಸಂಬಂಧ ವಂಚನೆಗಳು (TODO-VERIFY)"
+      },
+      "entries": [
+        {
+          "id": "fake_shopping",
+          "name": "Fake Shopping & Clone Websites",
+          "what_it_is": "Lookalike retail sites or social media pages advertising steep discounts (such as 80–90% off) that never ship goods or send counterfeit items.",
+          "how_it_works": "Sponsored social ads lead to newly registered domains mimicking popular brands with UPI-only checkout and no real support.",
+          "red_flags": ["Unrealistic 80–90% discounts on branded items", "Newly created or lookalike domain name", "No genuine return address or customer support"],
+          "what_to_do": ["Check the domain in ScamShield Check > Link before paying", "Use official brand websites or trusted marketplaces", "Prefer cash-on-delivery or reversible payment methods on unfamiliar stores"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Link analyzer (lookalike domains, odd TLDs, no HTTPS)."
+        },
+        {
+          "id": "booking_fraud",
+          "name": "Online Booking & Ticketing Fraud",
+          "what_it_is": "Fake portals for hotels, flights, religious pilgrimages, or concert tickets that vanish once payment is made.",
+          "how_it_works": "Clone sites or social media agents collect full payment via UPI for helicopter/dham/hotel/concert bookings and then block the buyer.",
+          "red_flags": ["Asks for direct UPI transfer to a personal account", "URL differs from the official tourism/airline/ticketing portal", "Promises sold-out VIP tickets at last minute"],
+          "what_to_do": ["Book only on official government tourism or verified ticketing portals", "Check booking links in ScamShield Check > Link", "Never pay personal UPI IDs for institutional bookings"],
+          "detection_status": "Detectable",
+          "detection_note": "Detectable via Link analyzer."
+        },
+        {
+          "id": "romance_pig_butchering",
+          "name": "Romance & Matrimonial Scams (\"Pig Butchering\")",
+          "what_it_is": "Building long-term emotional trust on dating or matrimonial apps before fabricating a medical emergency or pitching a fake investment platform.",
+          "how_it_works": "Scammers move chats to WhatsApp/Telegram, avoid live meetings, and slowly introduce a 'secret' trading/crypto site or urgent financial crisis.",
+          "red_flags": ["Refuses in-person or verified video meetings", "Professes love quickly, then pitches crypto/trading or emergencies", "Pushes you to use an unfamiliar investment URL"],
+          "what_to_do": ["Never send money or invest on a platform suggested by someone you haven't met in person", "Check any pitched investment URL in ScamShield Check > Link", "Talk to a trusted friend or family member"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only for relationship manipulation; pitched URLs can be checked in Link analyzer."
+        },
+        {
+          "id": "charity_scams",
+          "name": "Charity & Disaster Relief Scams",
+          "what_it_is": "Fake crowdfunding campaigns exploiting medical emergencies or natural disasters to divert donations.",
+          "how_it_works": "Scammers copy real photos of patients or disasters and circulate personal UPI IDs or unverified links.",
+          "red_flags": ["Emotional appeal with only a personal UPI ID or unknown link", "No verifiable hospital, NGO registration, or official relief fund", "High urgency with unverifiable details"],
+          "what_to_do": ["Donate only through verified official relief funds or established crowdfunding platforms", "Verify medical/charity claims independently before sending money"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: verify charities through official portals."
+        }
+      ]
+    },
+    {
+      "id": "technical_malware_data_theft",
+      "number": "06",
+      "title": {
+        "en": "6. Technical Attacks, Malware & Data Theft",
+        "hi": "6. तकनीकी हमले, मैलवेयर और डेटा चोरी (TODO-VERIFY)",
+        "kn": "6. ತಾಂತ್ರಿಕ ದಾಳಿಗಳು, ಮಾಲ್‌ವೇರ್ ಮತ್ತು ಡೇಟಾ ಕಳ್ಳತನ (TODO-VERIFY)"
+      },
+      "entries": [
+        {
+          "id": "malicious_apk",
+          "name": "Malicious APK & Spyware Attacks",
+          "what_it_is": "Sending harmful Android installation files (disguised as wedding invites, bank updates, or traffic challans) via WhatsApp to hijack SMS and banking apps.",
+          "how_it_works": "Once you enable 'Install from unknown sources' and open the .apk, malware reads incoming OTP SMS messages and forwards them to attackers.",
+          "red_flags": ["File ends in .apk (e.g., Wedding_Invite.apk, eChallan.apk, BankKYC.apk)", "Sent over WhatsApp/Telegram instead of Google Play", "Requests SMS, Accessibility, or Device Admin permissions"],
+          "what_to_do": ["Never install .apk files sent via WhatsApp or SMS", "Keep Play Protect enabled and 'Install unknown apps' disabled", "If installed, disconnect internet, uninstall, and secure banking immediately"],
+          "detection_status": "Partial",
+          "detection_note": "Partial: Message analyzer flags APK lures; APK inspector (Phase 8) checks filename/permissions without executing."
+        },
+        {
+          "id": "ransomware",
+          "name": "Ransomware",
+          "what_it_is": "Malware that encrypts personal or corporate files and demands cryptocurrency for the decryption key.",
+          "how_it_works": "Delivered via malicious email attachments, pirated software, or exposed remote desktop ports, locking files until a ransom is paid.",
+          "red_flags": ["Unexpected .zip/.exe/.js attachments in email", "Files suddenly renamed with unknown extensions and a ransom note", "Pirated software installers"],
+          "what_to_do": ["Keep offline backups of important files", "Never run unknown attachments or pirated software", "Disconnect infected machines from the network and seek incident response help"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: prevention, offline backups, and Respond guidance."
+        },
+        {
+          "id": "identity_theft",
+          "name": "Identity Theft & Synthetic Identity Fraud",
+          "what_it_is": "Using stolen Aadhaar, PAN, passport, or SSN details—or blending real and fake data—to open credit lines and commit crimes in someone else's name.",
+          "how_it_works": "Leaked ID scans or phishing forms are used to obtain SIM cards, loans, or bank accounts in your name.",
+          "red_flags": ["Unknown loans or credit inquiries on your credit report", "SIM cards or accounts opened with your ID without your knowledge"],
+          "what_to_do": ["Use masked Aadhaar when sharing ID copies", "Check SIMs registered in your name via official Sanchar Saathi (TAFCOP) portal", "Review your credit report periodically"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: prevention and official portal verification."
+        },
+        {
+          "id": "account_takeover",
+          "name": "Account Takeover (ATO) & Credential Stuffing",
+          "what_it_is": "Using leaked username-password pairs from data breaches to break into email, social media, or financial accounts.",
+          "how_it_works": "Automated tools test passwords leaked from one website across banking, email, and shopping accounts where you reused the same password.",
+          "red_flags": ["Login alerts from unfamiliar devices or locations", "Password reset emails you did not request", "Reusing the same password across multiple sites"],
+          "what_to_do": ["Use a unique password for every important account", "Enable 2FA (prefer authenticator apps over SMS)", "Change passwords immediately if you see unauthorized login alerts"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: password hygiene and 2FA checklists."
+        },
+        {
+          "id": "cryptojacking_juice_jacking",
+          "name": "Cryptojacking & Juice Jacking",
+          "what_it_is": "Secretly hijacking a device's processing power to mine crypto, or stealing data/installing malware through compromised public USB charging ports.",
+          "how_it_works": "Malicious scripts/extensions drain CPU/battery for mining; tampered public USB ports attempt data transfer when you plug in directly.",
+          "red_flags": ["Phone/laptop overheating and battery draining rapidly on idle", "Public USB charging cable asking to 'Trust this computer' or enable file transfer"],
+          "what_to_do": ["Use your own wall adapter or a USB data blocker at public charging stations", "Deny 'Trust' / file-transfer prompts when only charging", "Remove suspicious browser extensions or apps"],
+          "detection_status": "Awareness-only",
+          "detection_note": "Awareness-only: physical and browser hygiene."
+        }
+      ]
+    }
+  ]
+}

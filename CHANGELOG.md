@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to ScamShield will be documented in this file.
+
+## [Unreleased] - Phases 4–9 (Learn/FAQ/Apex, Detection Matrix, Privacy Dashboard, Swiss Grid Themes, APK/Call, Eval/Hardening)
+### Added
+- **Phase 4**:
+  - `frontend/data/scams.json`: 6 numbered categories preserving exact user-provided scam wording, with `what_it_is`, `how_it_works`, `red_flags`, `what_to_do`, and `detection_status` (`Detectable` / `Partial` / `Awareness-only`).
+  - `frontend/data/faq.json`: Grouped searchable FAQs (`Using the app`, `Privacy & Data`, `Understanding Scams`, `After a Scam`).
+  - `frontend/apex.js`: Offline retrieval-based Apex chatbot grounded strictly in bundled JSONs, with panic-phrase routing to `Respond`, tab-navigation actions, and deletable local history.
+- **Phase 5**:
+  - `frontend/analyzers.js`: On-device JS analyzers for Links, QR (`upi://pay` payment-intent warning), Phone Numbers (`Partial`, format + community count, `TODO-VERIFY`), and Screenshot "verify in your bank app" checklist.
+  - `backend/app/analyzers/text_rules.py` & `frontend/data/rules.json`: Added `loan_harassment` and `cyber_kidnapping` rules.
+  - `backend/app/routers/report.py`: Added `GET /reputation/check`.
+- **Phase 6**:
+  - `backend/app/routers/account.py`: Added `GET/POST /consents`, `GET /account/export`, `DELETE /account/delete`.
+  - `frontend/app.js` & `frontend/index.html`: Single-frame `getDisplayMedia` screen capture -> local OCR -> immediate stream stop; Privacy Dashboard, consent toggles (all default OFF), and draft Terms & Privacy Policy (`DRAFT: legal review required`, `TODO-VERIFY` DPDP Act wording).
+- **Phase 7**:
+  - `frontend/style.css`: Industrial Swiss Grid layout with square corners, 1px hairline rules, grotesque sans + monospace labels, and 4 WCAG AA themes (`dark-1`, `dark-2`, `light-1`, `light-2`).
+- **Phase 8**:
+  - `frontend/analyzers.js`, `frontend/index.html`, `frontend/app.js`: Best-effort static `.apk` inspector (never executed; lure filenames + ZIP/AndroidManifest permission strings) and offline live-call fallback + explicit no-voice-clone-detection safe-word guidance.
+- **Phase 9**:
+  - `eval/dataset.tsv` & `eval/run_eval.py`: Expanded dataset (244 labeled items) with QR/UPI, code-mixed Hindi/Kannada/English, loan harassment, and call scenarios; per-modality reporting (`ALL`, `TEXT`, `LINK`, `QR`, `CALL`).
+  - `backend/tests/test_v2.py`, `frontend/sw.js` (`ss-v4`), `README.md`, and `CHANGELOG.md`.
+
+## [Unreleased] - Phase 3 (Offline PWA & IndexedDB Local Storage)
+### Added
+- `frontend/db.js`: IndexedDB wrapper (`scamshield-local`) with stores for `scans` (metadata only, no raw content), `report_queue`, `apex_history`, and `prefs`, plus `exportAll()` and `clearAll()`.
+- `backend/app/routers/report.py`, `backend/app/schemas.py`: Added `POST /reports/sync` for batch-syncing consented offline reports (up to 50 per request), and updated consent check to accept `report_sharing` or `reporting`.
+- `frontend/sw.js`: Updated cache to `ss-v3`, added `db.js` to precached shell, and added offline navigation fallback to `index.html`.
+- `frontend/app.js`: Wired scan metadata logging, offline report queueing + automatic online sync when consented, and full IndexedDB wipe on data deletion.
+
+## [Unreleased] - Phase 2 (Auth, Guest Mode & Sidebar Shell)
+### Added
+- `backend/app/routers/auth.py`: Added `/auth/register`, `/auth/login`, `/auth/otp/request`, `/auth/otp/verify`, `/auth/logout`, `/auth/me` with Argon2id password hashing + strength validation, 6-digit HMAC-hashed OTPs (5-min expiry, max 3 attempts, 30s cooldown, single use, dev console mock SMS with `TODO-VERIFY`), generic error messages, rate limiting, and session revocation.
+- `backend/db/migrations/001_v2_schema.sql`: Added `SECURITY DEFINER` auth helper functions (`auth_lookup_email`, `auth_create_otp`, `auth_verify_otp`, `auth_session_valid`).
+- `frontend/index.html`, `frontend/style.css`, `frontend/app.js`: Replaced bottom nav with responsive collapsible sidebar (`Check`, `Learn`, `Respond`, `Report`, `Apex`, `FAQ`, `Settings`, `Account`), one-tap panic button (`I'm being scammed now`), `ONLINE`/`OFFLINE` badge, first-launch Auth Gate modal, and Account tab with Email+Password, Phone+OTP, and Guest mode (with upgrade path).
+
+## [Unreleased] - Phase 1 (Inspection, Plan & Migrations)
+### Added
+- `backend/db/migrations/001_v2_schema.sql`: Non-destructive schema migration adding email/password and phone/OTP auth columns to `app_users`, `otp_challenges`, `sessions`, `policy_versions`, `scans` (metadata only, no raw content), `reputation` aggregate table + trigger, expanded `consents` types, RLS policies, and `purge_expired_auth_and_scans` retention function.
+- `CHANGELOG.md`: Initialized project changelog.

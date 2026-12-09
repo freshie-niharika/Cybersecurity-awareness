@@ -1,0 +1,101 @@
+{
+  "_note": "Grouped FAQ knowledge base. No invented statistics, legal claims, or unverified phone numbers.",
+  "groups": [
+    {
+      "id": "using_the_app",
+      "title": "Using the app",
+      "items": [
+        {
+          "id": "faq_offline",
+          "q": "Does ScamShield work without internet?",
+          "a": "Yes. The interface, Learn guides, FAQs, Apex chatbot, Respond playbooks, Guest mode, and on-device link, text, QR, number-format, and OTP-language checks all work offline. Only account login, phone OTP delivery, optional online reputation/LLM lookups, and syncing reports require internet.",
+          "tab": "check"
+        },
+        {
+          "id": "faq_verdict",
+          "q": "Why does ScamShield never say a link or message is 100% 'Safe'?",
+          "a": "No automated rule set can catch every new scam. When no red flags are found, ScamShield labels the result 'Low risk' and reminds you to still verify through official channels.",
+          "tab": "check"
+        },
+        {
+          "id": "faq_qr",
+          "q": "How does QR code checking work?",
+          "a": "ScamShield decodes the QR code in your browser without uploading the image. If it is a UPI payment link, it warns you that scanning is for PAYING, not receiving money. If it is a web link, it runs the link analyzer.",
+          "tab": "check"
+        },
+        {
+          "id": "faq_guest",
+          "q": "What is Guest mode?",
+          "a": "Guest mode creates no server account and sends no personal data. Your scan metadata, preferences, and Apex chat history stay on your device. You can upgrade to an email or phone account later in the Account tab.",
+          "tab": "account"
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy & Data",
+      "items": [
+        {
+          "id": "faq_storage",
+          "q": "Does ScamShield store my messages, screenshots, or call audio?",
+          "a": "No. Messages, screenshots, and call audio are never stored on the server. Screen capture takes a single frame, runs OCR locally on your device, and stops the stream immediately. Local scan history stores only metadata (risk, category, reasons, timestamp), never raw content.",
+          "tab": "settings"
+        },
+        {
+          "id": "faq_consents",
+          "q": "How do permissions and consents work?",
+          "a": "All optional features (screen capture, microphone, report sharing, online AI mode) default to OFF and require explicit per-feature consent. You can review, export, or delete your data anytime in Settings.",
+          "tab": "settings"
+        },
+        {
+          "id": "faq_reports",
+          "q": "What happens when I report a scam number or link?",
+          "a": "Only a one-way salted hash of the normalized number or link is stored—never the raw number or URL. If you are offline, consented reports are queued locally and synced only when you are online.",
+          "tab": "report"
+        }
+      ]
+    },
+    {
+      "id": "scams",
+      "title": "Understanding Scams",
+      "items": [
+        {
+          "id": "faq_digital_arrest",
+          "q": "Is 'Digital Arrest' a real legal process in India?",
+          "a": "No. Real police, CBI, ED, or customs agencies do not arrest, interrogate, or demand money over video calls. Hang up immediately and verify with your local police or 1930.",
+          "tab": "learn"
+        },
+        {
+          "id": "faq_otp",
+          "q": "Can ScamShield read my real OTPs?",
+          "a": "No. ScamShield never accesses your SMS inbox or reads real OTPs. It only analyzes text you paste or speak to warn you when someone is asking you to share an OTP or PIN.",
+          "tab": "check"
+        },
+        {
+          "id": "faq_voice_clone",
+          "q": "Can ScamShield detect AI voice clones?",
+          "a": "No. Reliable AI voice-clone detection on live phone audio is not claimed. Instead, hang up, call your family member back on their saved number, and agree on a family safe word in advance.",
+          "tab": "learn"
+        }
+      ]
+    },
+    {
+      "id": "after_a_scam",
+      "title": "After a Scam",
+      "items": [
+        {
+          "id": "faq_lost_money",
+          "q": "I already sent money or shared my OTP/PIN. What should I do right now?",
+          "a": "Act immediately: call your bank's official fraud helpline to freeze your account/card/UPI, call the National Cyber Crime Helpline 1930 (TODO-VERIFY before release), and file a complaint on cybercrime.gov.in. Open the Respond tab for step-by-step playbooks.",
+          "tab": "respond"
+        },
+        {
+          "id": "faq_apk_installed",
+          "q": "I installed a suspicious .apk file from WhatsApp. What should I do?",
+          "a": "Turn on Airplane Mode or disconnect Wi-Fi/mobile data immediately, uninstall the unknown app (revoke Device Admin/Accessibility first if needed), and contact your bank from another phone.",
+          "tab": "respond"
+        }
+      ]
+    }
+  ]
+}

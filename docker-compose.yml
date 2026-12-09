@@ -1,0 +1,23 @@
+# Local dev: API + Postgres. schema.sql and the app-role script run on first DB start.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD}
+      POSTGRES_DB: scamshield
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./docker/initdb/02-app-role.sh:/docker-entrypoint-initdb.d/02-app-role.sh:ro
+    ports: ["5432:5432"]
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://scam_app:${APP_DB_PASSWORD}@db:5432/scamshield
+    depends_on: [db]
+    ports: ["8000:8000"]
+volumes:
+  pgdata:

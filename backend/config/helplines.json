@@ -1,0 +1,11 @@
+{
+  "_note": "EDITABLE. Every entry must be checked against the official source before release.",
+  "helplines": [
+    {"name": "National Cyber Crime Helpline", "number": "1930", "status": "TODO-VERIFY before release"},
+    {"name": "Emergency (all services)", "number": "112", "status": "TODO-VERIFY before release"}
+  ],
+  "portals": [
+    {"name": "National Cyber Crime Reporting Portal", "url": "cybercrime.gov.in", "status": "TODO-VERIFY before release"},
+    {"name": "Sanchar Saathi (DoT)", "url": "TODO-VERIFY official URL", "status": "TODO-VERIFY before release"}
+  ]
+}
