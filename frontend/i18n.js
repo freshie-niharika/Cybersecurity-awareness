@@ -2,6 +2,7 @@
 // Centralized interface localization (separate from analyzed content language).
 (function () {
   let DICT = null;
+  let CONTENT = null;
   let uiLang = localStorage.getItem('ss_ui_lang') || localStorage.getItem('ss_lang') || 'en';
 
   async function init() {
@@ -9,8 +10,18 @@
       try { DICT = await fetch('data/translations.json').then(r => r.json()); }
       catch { DICT = { en: {} }; }
     }
+    if (!CONTENT) {
+      try { CONTENT = await fetch('data/content_i18n.json').then(r => r.json()); }
+      catch { CONTENT = {}; }
+    }
     document.documentElement.lang = uiLang;
     return DICT;
+  }
+
+  function getContent(section, key) {
+    if (!CONTENT || uiLang === 'en' || !CONTENT[uiLang]) return null;
+    const sec = CONTENT[uiLang][section];
+    return sec ? sec[key] || null : null;
   }
 
   function getLang() { return uiLang; }
@@ -46,5 +57,5 @@
     return { ...r, category: cat, verify_step: ver };
   }
 
-  window.SSI18n = { init, getLang, setLang, t, applyDOM, translateResult };
+  window.SSI18n = { init, getLang, setLang, t, applyDOM, translateResult, getContent };
 })();

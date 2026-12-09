@@ -664,13 +664,18 @@ function renderScamCategories(filter = '') {
     if (!entries.length) continue;
     nodes.push(h('h2', {}, (cat.title && (cat.title[lang] || cat.title.en)) || cat.id));
     for (const c of entries) {
-      const badgeCls = c.detection_status === 'Detectable' ? 'chip' : 'chip';
+      const ov = window.SSI18n ? SSI18n.getContent('scams', c.id) : null;
+      const name = (ov && ov.name) || c.name;
+      const what = (ov && ov.what_it_is) || c.what_it_is;
+      const how = (ov && ov.how_it_works) || c.how_it_works;
+      const flags = (ov && ov.red_flags) || c.red_flags || [];
+      const todo = (ov && ov.what_to_do) || c.what_to_do || [];
       nodes.push(h('details', { class: 'item' },
-        h('summary', {}, h('span', {}, c.name), h('span', { class: badgeCls + ' mono' }, c.detection_status || 'Awareness-only')),
-        h('h4', {}, 'What it is'), h('p', {}, c.what_it_is),
-        h('h4', {}, 'How it works'), h('p', {}, c.how_it_works),
-        h('h4', {}, 'Red flags'), h('ul', {}, (c.red_flags || []).map(x => h('li', {}, x))),
-        h('h4', {}, 'What to do'), h('ul', {}, (c.what_to_do || []).map(x => h('li', {}, x))),
+        h('summary', {}, h('span', {}, name), h('span', { class: 'chip mono' }, c.detection_status || 'Awareness-only')),
+        h('h4', {}, 'What it is'), h('p', {}, what),
+        h('h4', {}, 'How it works'), h('p', {}, how),
+        h('h4', {}, 'Red flags'), h('ul', {}, flags.map(x => h('li', {}, x))),
+        h('h4', {}, 'What to do'), h('ul', {}, todo.map(x => h('li', {}, x))),
         c.detection_note ? h('p', { class: 'small' }, 'Detection: ' + c.detection_note) : null
       ));
     }
@@ -692,14 +697,19 @@ function renderFAQList(filter = '') {
   const q = filter.trim().toLowerCase();
   const nodes = [];
   for (const g of (FAQS.groups || [])) {
-    const items = (g.items || []).filter(it => !q || (it.q + ' ' + it.a).toLowerCase().includes(q));
+    const gTitle = (window.SSI18n && SSI18n.getContent('faq_groups', g.id)) || g.title;
+    const mapped = (g.items || []).map(it => {
+      const ov = window.SSI18n ? SSI18n.getContent('faq', it.id) : null;
+      return { ...it, q: (ov && ov.q) || it.q, a: (ov && ov.a) || it.a };
+    });
+    const items = mapped.filter(it => !q || (it.q + ' ' + it.a).toLowerCase().includes(q));
     if (!items.length) continue;
-    nodes.push(h('h2', {}, g.title));
+    nodes.push(h('h2', {}, gTitle));
     for (const it of items) {
       nodes.push(h('details', { class: 'item' },
         h('summary', {}, it.q),
         h('p', {}, it.a),
-        it.tab ? h('button', { type: 'button', onclick: () => showTab(it.tab) }, 'Go to ' + it.tab) : null
+        it.tab ? h('button', { type: 'button', onclick: () => showTab(it.tab) }, t(it.tab) || it.tab) : null
       ));
     }
   }
@@ -728,7 +738,7 @@ async function renderApexHistory() {
   if (!box || !window.ssDB) return;
   const msgs = await ssDB.listApexHistory();
   if (!msgs.length) {
-    box.replaceChildren(h('p', { class: 'small' }, 'Ask Apex anything about scams, privacy, or how to use ScamShield. Answers come strictly from bundled guides.'));
+    box.replaceChildren(h('p', { class: 'small' }, t('apex_empty')));
     return;
   }
   box.replaceChildren(...msgs.map(m => {
@@ -767,7 +777,10 @@ function renderQuiz() {
       h('p', {}, qscore === n ? 'Perfect. You know the tricks.' : 'Review the scam cards, then try again.'),
       h('button', { class: 'primary block', onclick: () => { qi = 0; qscore = 0; renderQuiz(); } }, 'Try again')); return;
   }
-  const q = QUIZ.questions[qi]; const fb = h('div', { class: 'qfb' }); const opts = [];
+  const qRaw = QUIZ.questions[qi];
+  const ov = window.SSI18n ? SSI18n.getContent('quiz', qi) : null;
+  const q = ov ? { ...qRaw, q: ov.q || qRaw.q, options: ov.options || qRaw.options, why: ov.why || qRaw.why } : qRaw;
+  const fb = h('div', { class: 'qfb' }); const opts = [];
   const pick = (o, i) => {
     if (fb.childNodes.length) return;
     if (i === q.answer) qscore++;
@@ -784,14 +797,20 @@ function renderQuiz() {
 let RESP = null;
 async function pickScenario(id) {
   RESP = RESP || await loadJSON('data/respond.json');
-  const s = RESP.scenarios.find(x => x.id === id); if (!s) return;
+  const raw = RESP.scenarios.find(x => x.id === id); if (!raw) return;
+  const ov = window.SSI18n ? SSI18n.getContent('respond', id) : null;
+  const s = ov ? { ...raw, title: ov.title || raw.title, steps: ov.steps || raw.steps } : raw;
   $$('#scenarios button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'));
   $('#steps').replaceChildren(h('h3', {}, s.title), h('ol', {}, s.steps.map(x => h('li', {}, x))));
   $('#steps').classList.remove('hidden'); $('#steps').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 async function renderScenarios() {
   RESP = RESP || await loadJSON('data/respond.json');
-  $('#scenarios').replaceChildren(...RESP.scenarios.map(s => h('button', { 'data-id': s.id, 'aria-pressed': 'false', onclick: () => pickScenario(s.id) }, s.title)));
+  $('#scenarios').replaceChildren(...RESP.scenarios.map(raw => {
+    const ov = window.SSI18n ? SSI18n.getContent('respond', raw.id) : null;
+    const title = (ov && ov.title) || raw.title;
+    return h('button', { 'data-id': raw.id, 'aria-pressed': 'false', onclick: () => pickScenario(raw.id) }, title);
+  }));
 }
 async function renderHelplines() {
   const box = $('#helplines');
@@ -972,6 +991,8 @@ async function applyLang() {
   initSettingsControls();
   renderApexHistory().catch(() => {});
   renderLearn().catch(() => { $('#cards').replaceChildren(h('p', { class: 'small' }, 'Could not load the lessons. Check your connection and reload.')); });
+  renderFAQ().catch(() => {});
+  renderScenarios().catch(() => {});
   renderHelplines();
 }
 $('#lang').addEventListener('change', e => { lang = e.target.value; applyLang(); });
